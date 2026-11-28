@@ -10,16 +10,16 @@ When the user names a **`/<kebab-case>`** workflow from **AGENTS.md** or asks to
 | Invoke | Prompt file (read this) |
 | --- | --- |
 | `/create-issues` | `.cursor/commands/shared/create-issues.md` |
-| `/triage-feedback-inbox` | `.cursor/commands/home-maintenance-hub/triage-feedback-inbox.md` |
-| `/create-issues-from-backlog` | `.cursor/commands/home-maintenance-hub/create-issues-from-backlog.md` |
-| `/app-review` | `.cursor/commands/home-maintenance-hub/app-review.md` |
-| `/app-smoke` | `.cursor/commands/home-maintenance-hub/app-smoke.md` |
+| `/triage-feedback-inbox` | `.cursor/commands/maintenance-manager/triage-feedback-inbox.md` |
+| `/create-issues-from-backlog` | `.cursor/commands/maintenance-manager/create-issues-from-backlog.md` |
+| `/app-review` | `.cursor/commands/maintenance-manager/app-review.md` |
+| `/app-smoke` | `.cursor/commands/maintenance-manager/app-smoke.md` |
 | `/architecture-review` | `.cursor/commands/shared/architecture-review.md` |
-| `/list-enhancements` | `.cursor/commands/home-maintenance-hub/list-enhancements.md` |
+| `/list-enhancements` | `.cursor/commands/maintenance-manager/list-enhancements.md` |
 | `/work-on-issue` | `.cursor/commands/shared/work-on-issue.md` |
 | `/tidy-project` | `.cursor/commands/shared/tidy-project.md` |
 | `/create-command` | `.cursor/commands/shared/create-command.md` |
 
 **Not a command file:** **`tidy-first`** is the **`.cursor/skills/tidy-first/SKILL.md`** skill (auto or manual), not a duplicate of **`/tidy-project`**.
 
-**Source layout:** canonical copies live under **`.cursor/commands/shared/`** (rg-ai submodule) and **`.cursor/commands/home-maintenance-hub/`**. After clone: `git submodule update --init --recursive`.
+**Source layout:** canonical copies live under **`.cursor/commands/shared/`** (rg-ai submodule) and **`.cursor/commands/maintenance-manager/`**. After clone: `git submodule update --init --recursive`.

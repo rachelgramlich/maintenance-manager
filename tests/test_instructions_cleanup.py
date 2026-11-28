@@ -1,4 +1,4 @@
-from home_maintenance_hub.domain.instructions import clean_instruction_text
+from maintenance_manager.domain.instructions import clean_instruction_text
 
 
 def test_strips_home_inspection_boilerplate() -> None:

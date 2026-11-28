@@ -8,13 +8,13 @@ Household production target: **Streamlit Community Cloud** with **Notion** as th
 
 1. Notion hub + three databases — [NOTION_SETUP.md](NOTION_SETUP.md).
 2. A Notion **internal integration** connected to the hub page (same token the app uses).
-3. GitHub repo `rachelgramlich/home-maintenance-hub` (or your fork) with CI green on `main`.
+3. GitHub repo `rachelgramlich/maintenance-manager` (or your fork) with CI green on `main`.
 
 ## Streamlit Cloud app
 
 1. [Share.streamlit.io](https://share.streamlit.io/) → **New app**.
 2. Repository: this repo; branch: `main`.
-3. **Main file path:** `src/home_maintenance_hub/ui/app.py`
+3. **Main file path:** `src/maintenance_manager/ui/app.py`
 4. **Python version:** 3.12 (match `pyproject.toml`).
 
 Streamlit reads secrets from **Secrets** in the app settings (TOML). Copy from [`secrets.toml.example`](../secrets.toml.example):

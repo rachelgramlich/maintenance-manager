@@ -7,14 +7,14 @@ from pathlib import Path
 
 import pytest
 
-from home_maintenance_hub.config import get_settings
-from home_maintenance_hub.scripts.seed_local_data import SAMPLE
+from maintenance_manager.config import get_settings
+from maintenance_manager.scripts.seed_local_data import SAMPLE
 
 
 @pytest.fixture(autouse=True)
 def _local_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Point every test at an isolated local JSON store with sample templates."""
-    data_path = tmp_path / "home_maintenance_hub" / "data.json"
+    data_path = tmp_path / "maintenance_manager" / "data.json"
     data_path.parent.mkdir(parents=True, exist_ok=True)
     data_path.write_text(json.dumps(SAMPLE, indent=2), encoding="utf-8")
     monkeypatch.setenv("STORE", "local")

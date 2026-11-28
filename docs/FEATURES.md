@@ -1,4 +1,4 @@
-# Home Maintenance Hub — feature scope
+# Maintenance Manager — feature scope
 
 **Product:** B & R Home Maintenance · **UI:** mockup C (monthly board + details drawer + Manage contractors)
 
