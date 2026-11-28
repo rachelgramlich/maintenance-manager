@@ -31,8 +31,8 @@ Each app needs its own `[auth].redirect_uri` and a **new** `cookie_secret` in Cl
 
 ### 2. Streamlit Community Cloud app
 
-1. Connect `rachelgramlich/home-maintenance-hub`, branch `main`.
-2. **Main file path:** `src/home_maintenance_hub/ui/app.py`.
+1. Connect `rachelgramlich/maintenance-manager`, branch `main`.
+2. **Main file path:** `src/maintenance_manager/ui/app.py`.
 3. Private app; paste **Secrets** TOML (shape: root `secrets.toml.example`).
 
 | Secret | Purpose |
@@ -42,7 +42,7 @@ Each app needs its own `[auth].redirect_uri` and a **new** `cookie_secret` in Cl
 | `[auth]` | Google OIDC (`client_id`, `client_secret`, `redirect_uri`, `cookie_secret`, `server_metadata_url`) |
 | `REQUIRE_AUTH` | `true` |
 | `AUTH_EMAIL_ALLOWLIST` | Comma-separated household emails |
-| `GITHUB_FEEDBACK_REPOSITORY` | `rachelgramlich/home-maintenance-hub` |
+| `GITHUB_FEEDBACK_REPOSITORY` | `rachelgramlich/maintenance-manager` |
 | `GITHUB_FEEDBACK_TOKEN` | Fine-grained PAT, **issues:write** on this repo only |
 
 **Local:** copy `secrets.toml.example` → `secrets.toml`, run `just link-secrets`. Default `REQUIRE_AUTH = false`.
@@ -51,9 +51,9 @@ Each app needs its own `[auth].redirect_uri` and a **new** `cookie_secret` in Cl
 
 ### 3. GitHub feedback PAT
 
-Create a **fine-grained** PAT: repository `home-maintenance-hub`, permission **Issues → Read and write**. Paste as `GITHUB_FEEDBACK_TOKEN` in Cloud Secrets → **Reboot app**.
+Create a **fine-grained** PAT: repository `maintenance-manager`, permission **Issues → Read and write**. Paste as `GITHUB_FEEDBACK_TOKEN` in Cloud Secrets → **Reboot app**.
 
-Verify: submit **Send feedback** → `gh issue list --label user-feedback-inbox --repo rachelgramlich/home-maintenance-hub`.
+Verify: submit **Send feedback** → `gh issue list --label user-feedback-inbox --repo rachelgramlich/maintenance-manager`.
 
 ## Manual smoke (after deploy)
 

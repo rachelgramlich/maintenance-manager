@@ -1,13 +1,13 @@
 from datetime import date
 
-from home_maintenance_hub.domain.board import build_month_board
-from home_maintenance_hub.domain.schedule import (
+from maintenance_manager.domain.board import build_month_board
+from maintenance_manager.domain.schedule import (
     completion_page_title,
     period_full_month_year_label,
     task_applies_to_board,
     terminal_completion_exists,
 )
-from home_maintenance_hub.models import Completion, Template, Urgency
+from maintenance_manager.models import Completion, Template, Urgency
 
 
 def _t(task_id: str, month: int, area: str = "HVAC", priority: str = "Medium") -> Template:

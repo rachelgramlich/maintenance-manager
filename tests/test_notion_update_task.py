@@ -6,10 +6,10 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from home_maintenance_hub.config import Settings, get_settings
-from home_maintenance_hub.integrations.notion import client as nc
-from home_maintenance_hub.models import Template
-from home_maintenance_hub.store.notion import NotionTaskStore
+from maintenance_manager.config import Settings, get_settings
+from maintenance_manager.integrations.notion import client as nc
+from maintenance_manager.models import Template
+from maintenance_manager.store.notion import NotionTaskStore
 
 
 def _notion_page_from_template(t: Template) -> dict:

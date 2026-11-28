@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from home_maintenance_hub.store.local import LocalTaskStore
+from maintenance_manager.store.local import LocalTaskStore
 
 
 def test_local_store_drops_retired_template_keys_on_load(tmp_path: Path) -> None:

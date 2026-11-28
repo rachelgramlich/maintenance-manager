@@ -4,7 +4,7 @@
 
 **Status:** Historical requirements + open product ideas  
 **Product:** Streamlit **monthly maintenance board** on Notion (task catalog, completions, contractors)  
-**Repo:** `home-maintenance-hub`
+**Repo:** `maintenance-manager`
 
 ---
 

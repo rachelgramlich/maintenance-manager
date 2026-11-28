@@ -1,7 +1,7 @@
-# Home Maintenance Hub — architecture
+# Maintenance Manager — architecture
 
 **Product:** **B & R Home Maintenance**  
-**Repo:** `home-maintenance-hub` · **Package:** `home_maintenance_hub`
+**Repo:** `maintenance-manager` · **Package:** `maintenance_manager`
 
 **Stack (locked):** **Python 3.12** · **Streamlit** (monthly board UX) · **Notion** (source of truth) · develop in **Cursor** with `just` / `uv` / `pytest`.
 
@@ -244,7 +244,7 @@ Month boundaries use `TIMEZONE` (default `America/New_York`).
 Pure Python — **no Notion imports**.
 
 ```
-src/home_maintenance_hub/
+src/maintenance_manager/
   models.py          # Template, Contractor, Completion, BoardTask, Urgency, …
   domain/
     schedule.py      # month matching, period keys, overdue

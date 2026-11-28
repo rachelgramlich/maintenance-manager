@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from home_maintenance_hub.integrations.notion.mappers import page_to_template
+from maintenance_manager.integrations.notion.mappers import page_to_template
 
 
 def _task_page(

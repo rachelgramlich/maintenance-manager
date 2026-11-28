@@ -1,8 +1,8 @@
-# home-maintenance-hub
+# maintenance-manager
 
-**B & R Home Maintenance** — monthly checklist (**In progress** / **Done** / **Won't do**), overdue carry-over, contractors, details drawer. Notion-backed.
+**Maintenance Manager** — monthly home maintenance checklist (**In progress** / **Done** / **Won't do**), overdue carry-over, contractors, details drawer. Notion-backed.
 
-Repository: https://github.com/rachelgramlich/home-maintenance-hub
+Repository: https://github.com/rachelgramlich/maintenance-manager
 
 - **v1:** Streamlit + **Notion** (three databases), or **local JSON** for dev/tests
 - **v2:** Google Calendar reminders (not implemented yet)
@@ -32,7 +32,7 @@ Copy `.env.example` → `.env` or `secrets.toml.example` → `secrets.toml`.
 | `TASKS_DS_ID, CONTRACTORS_DS_ID, COMPLETIONS_DS_ID` | — | Data source IDs (tasks, contractors, completions) |
 | `TIMEZONE` | `America/New_York` | Month boundaries |
 
-Local data file: `.local/home_maintenance_hub/data.json` (gitignored).
+Local data file: `.local/maintenance_manager/data.json` (gitignored).
 
 ## Deploy (Streamlit Cloud)
 
@@ -66,4 +66,4 @@ just pre-commit # all pre-commit hooks
 
 ### Cursor (optional)
 
-Backlog: GitHub Issues (label `home-maintenance-hub`). Follow [AGENTS.md](AGENTS.md). Slash commands under **`.cursor/commands/`** (shared via **rg-ai** submodule). Do not commit `.cursor/mcp.json`.
+Backlog: GitHub Issues (label `maintenance-manager`). Follow [AGENTS.md](AGENTS.md). Slash commands under **`.cursor/commands/`** (shared via **rg-ai** submodule). Do not commit `.cursor/mcp.json`.
