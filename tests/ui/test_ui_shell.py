@@ -30,7 +30,7 @@ def test_sidebar_holds_brand_nav_notion_and_feedback() -> None:
     assert "Maintenance Manager" in sidebar_md
 
     labels = _labels(at.sidebar)
-    for page in ("Monthly board", "Add task", "Manage contractors", "Settings"):
+    for page in ("Monthly board", "To-do list", "Add task", "Manage contractors", "Settings"):
         assert any(page in label for label in labels), f"sidebar page link missing: {page}"
     assert "Open Notion hub ↗" in labels
     assert "popover" in _types(at.sidebar), "Send feedback belongs in the sidebar"

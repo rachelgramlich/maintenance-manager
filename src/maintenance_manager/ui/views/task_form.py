@@ -27,7 +27,12 @@ TYPES = ["Replace", "Service", "Clean", "Inspect/Test", ""]
 EFFORTS = ["XS", "S", "M", ""]
 SEASONS = ["", "Winter", "Spring", "Summer", "Fall"]
 MONTH_LABEL_OPTIONS = [""] + [MONTH_LABELS[m] for m in range(1, 13)]
-CADENCES = ["annual", "monthly"]
+CADENCES = ["annual", "monthly", "once"]
+CADENCE_LABELS = {
+    "annual": "Annual (once a year)",
+    "monthly": "Monthly (every month)",
+    "once": "One-time (to-do list)",
+}
 NO_CONTRACTOR = "— none —"
 
 
@@ -40,16 +45,26 @@ def finalize_new_task(template: Template) -> Template:
     month_name = template.month_name
     if template.cadence == "annual" and not month_name:
         month_name = MONTH_LABELS[template.due_month]
-    month_token = "monthly" if template.cadence == "monthly" else month_name
+    month_token = {"monthly": "monthly", "once": "once"}.get(template.cadence, month_name)
     key = stable_key(template.name, template.area, month_token)
     return replace(template, month_name=month_name, stable_key=key)
 
 
 def render_task_form(
-    store: TaskStore, existing: Template | None, *, default_month: int = 1
+    store: TaskStore,
+    existing: Template | None,
+    *,
+    default_month: int = 1,
+    default_cadence: str = "annual",
 ) -> Template | None:
     """Render the task form. Returns the saved template on the run where Save was pressed."""
-    t = existing or Template(task_id="", name="", due_month=default_month, area="Other")
+    t = existing or Template(
+        task_id="",
+        name="",
+        due_month=default_month,
+        area="Other",
+        cadence=default_cadence,  # type: ignore[arg-type]
+    )
     prefix = f"task_{t.task_id}" if existing else "task_new"
 
     name = st.text_input("Task name", value=t.name, key=f"{prefix}_name")
@@ -85,19 +100,22 @@ def render_task_form(
         "Cadence",
         CADENCES,
         index=_index(CADENCES, t.cadence, 0),
-        format_func=lambda c: "Monthly (every month)" if c == "monthly" else "Annual (once a year)",
+        format_func=CADENCE_LABELS.__getitem__,
+        help="One-time tasks go on the To-do list instead of the monthly board.",
         key=f"{prefix}_cadence",
     )
-    due_month = st.selectbox(
-        "Due month",
-        list(range(1, 13)),
-        index=max(0, t.due_month - 1),
-        format_func=lambda m: MONTH_LABELS[m],
-        help="For annual tasks, the month the task shows on the board.",
-        key=f"{prefix}_due_month",
-    )
+    due_month = t.due_month
     month_name = t.month_name
-    if existing:
+    if cadence != "once":
+        due_month = st.selectbox(
+            "Due month",
+            list(range(1, 13)),
+            index=max(0, t.due_month - 1),
+            format_func=lambda m: MONTH_LABELS[m],
+            help="For annual tasks, the month the task shows on the board.",
+            key=f"{prefix}_due_month",
+        )
+    if existing and cadence != "once":
         month_name = st.selectbox(
             "Month label",
             MONTH_LABEL_OPTIONS,

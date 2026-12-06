@@ -7,6 +7,7 @@ from maintenance_manager.config import Settings
 from maintenance_manager.domain.schedule import completion_page_title
 from maintenance_manager.integrations.notion import client as nc
 from maintenance_manager.integrations.notion.mappers import (
+    CADENCE_SELECT_LABELS,
     page_to_completion,
     page_to_contractor,
     page_to_template,
@@ -28,7 +29,7 @@ def _task_props(template: Template) -> dict[str, Any]:
         "Type": nc.select_value(template.task_type),
         "Effort": nc.select_value(template.effort),
         "Priority": nc.select_value(template.priority),
-        "Cadence": nc.select_value("Monthly" if template.cadence == "monthly" else "Annual"),
+        "Cadence": nc.select_value(CADENCE_SELECT_LABELS[template.cadence]),
         "Instructions": nc.rich_text_value(template.instructions),
         "Active": nc.checkbox_prop(template.active),
     }
