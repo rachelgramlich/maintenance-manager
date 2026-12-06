@@ -122,3 +122,32 @@ def test_edit_mode_saves_and_refreshes_board() -> None:
     assert at.session_state.drawer_edit is False
     blob = " ".join(m.value or "" for m in at.markdown)
     assert "Renamed task" in blob, "Board/drawer should show the edited name after save"
+
+
+def test_todo_list_quick_add_and_mark_done() -> None:
+    at = apptest_start_app(timeout=120)
+    board_blob = " ".join(m.value or "" for m in at.markdown)
+    assert "Replace hallway light switch" not in board_blob, (
+        "One-time tasks must stay off the monthly board"
+    )
+
+    next(b for b in at.button if "To-do list" in (b.label or "")).click().run(timeout=120)
+    apptest_assert_no_exception(at, context="to-do page")
+    blob = " ".join(m.value or "" for m in at.markdown)
+    assert "Replace hallway light switch" in blob
+    assert any("DIY" in (s.value or "") for s in at.subheader)
+
+    at.text_input(key="todo_new_name").input("Fix dripping kitchen faucet")
+    next(b for b in at.button if b.label == "Add to list").click().run(timeout=120)
+    apptest_assert_no_exception(at, context="to-do quick add")
+    blob = " ".join(m.value or "" for m in at.markdown)
+    assert "Fix dripping kitchen faucet" in blob
+
+    at.button(key="todo_todo-light-switch_done").click().run(timeout=120)
+    apptest_assert_no_exception(at, context="to-do done")
+    blob = " ".join(m.value or "" for m in at.markdown)
+    assert "Replace hallway light switch" not in blob, "Done to-dos drop off the list"
+
+    next(t for t in at.toggle if "Show done" in t.label).set_value(True).run(timeout=120)
+    blob = " ".join(m.value or "" for m in at.markdown)
+    assert "<s>Replace hallway light switch</s>" in blob

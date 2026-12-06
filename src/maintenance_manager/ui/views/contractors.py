@@ -51,10 +51,14 @@ def render_contractors_admin(store: TaskStore) -> None:
                         period = board_period_for_task(tmpl, today.year, today.month)
                         label = display_task_name(tmpl.name)
                         if st.button(
-                            f"Open board · {label}",
+                            f"{'Open to-do list' if tmpl.cadence == 'once' else 'Open board'}"
+                            f" · {label}",
                             key=f"ctr_task_{c.contractor_id}_{tmpl.task_id}",
                             use_container_width=True,
                         ):
+                            if tmpl.cadence == "once":
+                                st.session_state.page = "todo"
+                                st.rerun()
                             st.session_state.page = "board"
                             st.session_state.drawer_task = (tmpl.task_id, period)
                             st.session_state.drawer_edit = False

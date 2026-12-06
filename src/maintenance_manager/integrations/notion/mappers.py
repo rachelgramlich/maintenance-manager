@@ -7,6 +7,17 @@ from maintenance_manager.domain.schedule import MONTH_NAMES
 from maintenance_manager.integrations.notion import client as nc
 from maintenance_manager.models import Completion, Contractor, Template
 
+CADENCE_SELECT_LABELS = {"annual": "Annual", "monthly": "Monthly", "once": "One-time"}
+
+
+def cadence_from_select(label: str) -> str:
+    low = label.lower()
+    if low.startswith("month"):
+        return "monthly"
+    if low.startswith(("one", "once")):
+        return "once"
+    return "annual"
+
 
 def page_to_template(page: dict[str, Any]) -> Template:
     props = page.get("properties") or {}
@@ -19,7 +30,7 @@ def page_to_template(page: dict[str, Any]) -> Template:
     stable = nc.plain_text(props.get("Stable key"))
     cadence_select = nc.select_name(props.get("Cadence"))
     if cadence_select:
-        cadence = "monthly" if cadence_select.lower().startswith("month") else "annual"
+        cadence = cadence_from_select(cadence_select)
     elif stable.endswith("|monthly"):
         cadence = "monthly"
     else:
