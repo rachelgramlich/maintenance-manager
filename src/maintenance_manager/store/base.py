@@ -45,6 +45,10 @@ class TaskStore(ABC):
     def update_task(self, template: Template) -> Template:
         raise NotImplementedError
 
+    def create_task(self, template: Template) -> Template:
+        """Add a new task template; the store assigns ``task_id`` (input value is ignored)."""
+        raise NotImplementedError
+
     def get_contractor(self, contractor_id: str) -> Contractor | None:
         for row in self.list_contractors(active_only=False):
             if row.contractor_id == contractor_id:

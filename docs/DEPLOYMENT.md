@@ -20,7 +20,6 @@ Household production target: **Streamlit Community Cloud** with **Notion** as th
 Streamlit reads secrets from **Secrets** in the app settings (TOML). Copy from [`secrets.toml.example`](../secrets.toml.example):
 
 ```toml
-STORE = "notion"
 TIMEZONE = "America/New_York"
 
 NOTION_API_KEY = "secret_…"
@@ -55,7 +54,6 @@ Streamlit Cloud **private** apps limit viewers to users you invite. Google OAuth
 ## Local production dry-run
 
 ```bash
-export STORE=notion
 # NOTION_* from .env
 just ui
 ```

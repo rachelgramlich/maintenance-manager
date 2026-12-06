@@ -9,7 +9,7 @@
 
 **v2:** Google Calendar sync + phone reminders (Notion remains catalog + completions).
 
-**Superseded:** Hidden Google Sheet as production store (replaced by Notion 2026-11-19). Local JSON store remains for **offline dev/tests** only.
+**Superseded:** Hidden Google Sheet as production store (replaced by Notion 2026-11-19).
 
 See [FEATURES.md](./FEATURES.md) for scope. **Approved UI mockup:** [§9](#9-ui--ux-alignment) · `docs/images/ui-mockup-c-v4-approved.jpg`.
 
@@ -39,7 +39,7 @@ flowchart TB
 |-------|----------------|
 | **Streamlit** | Monthly board, filters, actions, details drawer (view/edit), Manage contractors page, lavender theme |
 | **Domain (`board`, `schedule`)** | Which tasks appear for month *M*, overdue/carry-over, urgency, priority sort, last-done |
-| **Store (`notion` / `local`)** | CRUD templates, contractors, completions; pagination; map Notion properties ↔ dataclasses |
+| **Store (Notion)** | CRUD templates, contractors, completions; pagination; map Notion properties ↔ dataclasses |
 | **Notion** | Durable data, relations, rich instructions, optional “open in Notion” for power edits |
 
 Streamlit does **not** run background jobs. Reminders are **v2 (GCal)** or optional **v1.1** digest (GitHub Action) — see §10.
@@ -80,7 +80,7 @@ Streamlit does **not** run background jobs. Reminders are **v2 (GCal)** or optio
 3. Create an **internal integration**; share all three databases with it.
 4. Set env vars (§9): `NOTION_API_KEY`, three data source IDs (or database IDs per grocery-hub pattern).
 5. Run migration dry-run, then apply.
-6. Smoke-test: `just ui` with `STORE=notion`.
+6. Smoke-test: `just ui`.
 
 **Live workspace IDs:** see [NOTION_SETUP.md](./NOTION_SETUP.md) (hub page + three data source IDs created 2026-11-19).
 
@@ -251,7 +251,6 @@ src/maintenance_manager/
     board.py         # build_month_board, sort, last_done
   store/
     base.py          # Protocol: TaskStore
-    local.py         # JSON fixture store (tests / offline)
     notion.py        # production Notion client
     factory.py
   integrations/notion/
@@ -266,7 +265,6 @@ src/maintenance_manager/
     static/app_theme.css
   scripts/
     migrate_xlsx.py
-    seed_local_data.py
   config.py
 ```
 
@@ -292,7 +290,7 @@ class MaintenanceStore(Protocol):
 | `local` | `.local/.../data.json` — default CI and fast UI dev |
 | `notion` | Production |
 
-Google Sheets backend removed (v1 uses **local JSON** or **Notion** only).
+Google Sheets backend removed (v1 uses **Notion** only; tests use an in-memory fake).
 
 **Notion client:** Follow **Notion API 2025 data source** pattern (same approach as grocery-hub): resolve data source ID, paginate queries, map select enums strictly, surface API errors in Streamlit (NFR1).
 
@@ -340,7 +338,6 @@ Google Sheets backend removed (v1 uses **local JSON** or **Notion** only).
 
 | Variable | Meaning |
 |----------|---------|
-| `STORE` | `local` \| `notion` |
 | `NOTION_API_KEY` | Integration secret |
 | `TASKS_DS_ID` | Tasks data source ID |
 | `CONTRACTORS_DS_ID` | Contractors data source ID |
@@ -383,7 +380,7 @@ Notion is **not** the recurrence engine for phone reminders in v2; **GCal** is. 
 
 | Concern | Approach |
 |---------|----------|
-| Board / overdue / priority sort | **Unit tests** with fixture JSON (`local` store) — no live Notion in CI |
+| Board / overdue / priority sort | **Unit tests** with an in-memory fake store (`tests/fake_store.py`) — no live Notion in CI |
 | Notion mapping | Contract tests with recorded JSON fixtures |
 | Store integration | Optional manual / labeled integration test with `NOTION_CI` DB copies |
 | Lint | `ruff` + `pytest` via `just check` |

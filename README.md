@@ -4,18 +4,18 @@
 
 Repository: https://github.com/rachelgramlich/maintenance-manager
 
-- **v1:** Streamlit + **Notion** (three databases), or **local JSON** for dev/tests
+- **v1:** Streamlit + **Notion** (three databases)
 - **v2:** Google Calendar reminders (not implemented yet)
 
 Docs: [docs/FEATURES.md](docs/FEATURES.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
-## Quick start (local)
+## Quick start
 
 ```bash
 brew install just uv   # if needed
 git submodule update --init --recursive   # shared Cursor commands (rg-ai)
 just setup
-just init-local-data
+cp .env.example .env   # fill in the Notion keys
 just ui
 ```
 
@@ -27,12 +27,9 @@ Copy `.env.example` → `.env` or `secrets.toml.example` → `secrets.toml`.
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `STORE` | `local` | `local` or `notion` |
 | `NOTION_API_KEY` | — | Notion integration token |
 | `TASKS_DS_ID, CONTRACTORS_DS_ID, COMPLETIONS_DS_ID` | — | Data source IDs (tasks, contractors, completions) |
 | `TIMEZONE` | `America/New_York` | Month boundaries |
-
-Local data file: `.local/maintenance_manager/data.json` (gitignored).
 
 ## Deploy (Streamlit Cloud)
 
@@ -47,7 +44,6 @@ just migrate-xlsx --xlsx /path/to/Ocala.xlsx   # Home Maintenance tab
 just migrate-xlsx --dry-run
 ```
 
-Set `STORE=notion` for production UI. Use **local** for offline dev/CI.
 
 ## Development
 

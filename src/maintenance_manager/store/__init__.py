@@ -1,1 +1,1 @@
-"""Task persistence (local JSON or Notion)."""
+"""Task persistence (Notion)."""

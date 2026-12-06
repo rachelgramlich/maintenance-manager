@@ -20,6 +20,29 @@ from maintenance_manager.models import (
 from maintenance_manager.store.base import TaskStore
 
 
+def _task_props(template: Template) -> dict[str, Any]:
+    props: dict[str, Any] = {
+        "Task": nc.title_value(template.name),
+        "Month #": nc.number_prop(template.due_month),
+        "Area": nc.select_value(template.area),
+        "Type": nc.select_value(template.task_type),
+        "Effort": nc.select_value(template.effort),
+        "Priority": nc.select_value(template.priority),
+        "Cadence": nc.select_value("Monthly" if template.cadence == "monthly" else "Annual"),
+        "Instructions": nc.rich_text_value(template.instructions),
+        "Active": nc.checkbox_prop(template.active),
+    }
+    if template.month_name:
+        props["Month"] = nc.select_value(template.month_name)
+    if template.season:
+        props["Season"] = nc.select_value(template.season)
+    if template.contractor_id:
+        props["Contractor"] = nc.relation_prop([template.contractor_id])
+    else:
+        props["Contractor"] = {"relation": []}
+    return props
+
+
 class NotionTaskStore(TaskStore):
     def __init__(self, settings: Settings) -> None:
         if not settings.notion_api_key:
@@ -114,28 +137,23 @@ class NotionTaskStore(TaskStore):
         return page_to_completion(updated)
 
     def update_task(self, template: Template) -> Template:
-        props: dict[str, Any] = {
-            "Task": nc.title_value(template.name),
-            "Month #": nc.number_prop(template.due_month),
-            "Area": nc.select_value(template.area),
-            "Type": nc.select_value(template.task_type),
-            "Effort": nc.select_value(template.effort),
-            "Priority": nc.select_value(template.priority),
-            "Instructions": nc.rich_text_value(template.instructions),
-            "Active": nc.checkbox_prop(template.active),
-        }
-        if template.month_name:
-            props["Month"] = nc.select_value(template.month_name)
-        if template.season:
-            props["Season"] = nc.select_value(template.season)
-        if template.contractor_id:
-            props["Contractor"] = nc.relation_prop([template.contractor_id])
-        else:
-            props["Contractor"] = {"relation": []}
-
-        updated = self._client.pages.update(page_id=template.task_id, properties=props)
+        updated = self._client.pages.update(
+            page_id=template.task_id,
+            properties=_task_props(template),
+        )
         self._task_name_cache = None
         return page_to_template(updated)
+
+    def create_task(self, template: Template) -> Template:
+        props = _task_props(template)
+        if template.stable_key:
+            props["Stable key"] = nc.rich_text_value(template.stable_key)
+        created = self._client.pages.create(
+            parent={"type": "data_source_id", "data_source_id": self._settings.notion_tasks_ds_id},
+            properties=props,
+        )
+        self._task_name_cache = None
+        return page_to_template(created)
 
     def upsert_contractor(self, contractor: Contractor) -> Contractor:
         props: dict[str, Any] = {

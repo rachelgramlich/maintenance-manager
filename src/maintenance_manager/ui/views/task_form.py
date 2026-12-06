@@ -1,0 +1,144 @@
+"""Task template form shared by the drawer's edit mode and the Add task page."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import streamlit as st
+
+from maintenance_manager.domain.schedule import MONTH_LABELS
+from maintenance_manager.migration.keys import stable_key
+from maintenance_manager.models import Template
+from maintenance_manager.store.base import TaskStore
+
+AREAS = [
+    "HVAC",
+    "Plumbing",
+    "Exterior",
+    "Laundry",
+    "Appliances",
+    "Safety",
+    "Pest",
+    "Electrical",
+    "Other",
+]
+PRIORITIES = ["High", "Medium", "Low"]
+TYPES = ["Replace", "Service", "Clean", "Inspect/Test", ""]
+EFFORTS = ["XS", "S", "M", ""]
+SEASONS = ["", "Winter", "Spring", "Summer", "Fall"]
+MONTH_LABEL_OPTIONS = [""] + [MONTH_LABELS[m] for m in range(1, 13)]
+CADENCES = ["annual", "monthly"]
+NO_CONTRACTOR = "— none —"
+
+
+def _index(options: list[str], value: str, fallback: int) -> int:
+    return options.index(value) if value in options else fallback
+
+
+def finalize_new_task(template: Template) -> Template:
+    """Fill derived fields for a brand-new task (month label, stable key)."""
+    month_name = template.month_name
+    if template.cadence == "annual" and not month_name:
+        month_name = MONTH_LABELS[template.due_month]
+    month_token = "monthly" if template.cadence == "monthly" else month_name
+    key = stable_key(template.name, template.area, month_token)
+    return replace(template, month_name=month_name, stable_key=key)
+
+
+def render_task_form(
+    store: TaskStore, existing: Template | None, *, default_month: int = 1
+) -> Template | None:
+    """Render the task form. Returns the saved template on the run where Save was pressed."""
+    t = existing or Template(task_id="", name="", due_month=default_month, area="Other")
+    prefix = f"task_{t.task_id}" if existing else "task_new"
+
+    name = st.text_input("Task name", value=t.name, key=f"{prefix}_name")
+    instructions = st.text_area(
+        "Instructions",
+        value=t.instructions,
+        height=120,
+        help="How to do the task. Paste URLs here if you need reference links.",
+        key=f"{prefix}_instructions",
+    )
+    area = st.selectbox(
+        "Area", AREAS, index=_index(AREAS, t.area, len(AREAS) - 1), key=f"{prefix}_area"
+    )
+    priority = st.selectbox(
+        "Priority",
+        PRIORITIES,
+        index=_index(PRIORITIES, t.priority, 1),
+        key=f"{prefix}_priority",
+    )
+    task_type = st.selectbox(
+        "Type", TYPES, index=_index(TYPES, t.task_type, len(TYPES) - 1), key=f"{prefix}_type"
+    )
+    effort = st.selectbox(
+        "Effort",
+        EFFORTS,
+        index=_index(EFFORTS, t.effort, len(EFFORTS) - 1),
+        key=f"{prefix}_effort",
+    )
+    season = st.selectbox(
+        "Season", SEASONS, index=_index(SEASONS, t.season, 0), key=f"{prefix}_season"
+    )
+    cadence = st.selectbox(
+        "Cadence",
+        CADENCES,
+        index=_index(CADENCES, t.cadence, 0),
+        format_func=lambda c: "Monthly (every month)" if c == "monthly" else "Annual (once a year)",
+        key=f"{prefix}_cadence",
+    )
+    due_month = st.selectbox(
+        "Due month",
+        list(range(1, 13)),
+        index=max(0, t.due_month - 1),
+        format_func=lambda m: MONTH_LABELS[m],
+        help="For annual tasks, the month the task shows on the board.",
+        key=f"{prefix}_due_month",
+    )
+    month_name = t.month_name
+    if existing:
+        month_name = st.selectbox(
+            "Month label",
+            MONTH_LABEL_OPTIONS,
+            index=_index(MONTH_LABEL_OPTIONS, t.month_name, 0),
+            key=f"{prefix}_month_label",
+        )
+    active = st.toggle("Active", value=t.active, key=f"{prefix}_active")
+
+    contractors = store.list_contractors()
+    ctr_names = [NO_CONTRACTOR] + [c.name for c in contractors]
+    ctr_ids: list[str | None] = [None] + [c.contractor_id for c in contractors]
+    sel = ctr_ids.index(t.contractor_id) if t.contractor_id in ctr_ids else 0
+    ctr_pick = st.selectbox("Contractor", ctr_names, index=sel, key=f"{prefix}_contractor")
+    ctr_id = ctr_ids[ctr_names.index(ctr_pick)]
+
+    label = "Save task" if existing else "Add task"
+    if not st.button(label, type="primary", key=f"{prefix}_save"):
+        return None
+    if not name.strip():
+        st.warning("Task name is required.")
+        return None
+
+    draft = replace(
+        t,
+        name=name.strip(),
+        due_month=due_month,
+        area=area,
+        active=active,
+        month_name=month_name,
+        task_type=task_type,
+        effort=effort,
+        priority=priority,  # type: ignore[arg-type]
+        season=season,
+        instructions=instructions,
+        contractor_id=ctr_id,
+        cadence=cadence,  # type: ignore[arg-type]
+    )
+    try:
+        if existing:
+            return store.update_task(draft)
+        return store.create_task(finalize_new_task(draft))
+    except Exception as err:
+        st.warning(f"Couldn't save the task: {err}")
+    return None

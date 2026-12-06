@@ -25,7 +25,7 @@
 | **Area labels** | `mw-area-ui`, `mw-area-store`, `mw-area-domain`, `mw-area-notion`, `mw-area-other` |
 | **List backlog** | **`/list-enhancements`** or `gh issue list --label maintenance-manager --state open` |
 | **Verify** | `just check` (includes holistic UI smoke tests) |
-| **Holistic UI smoke** | `just smoke-ui` (headless AppTest; local JSON store in CI) |
+| **Holistic UI smoke** | `just smoke-ui` (headless AppTest; in-memory fake store from `tests/fake_store.py`) |
 
 **Enhancement create example:** `gh issue create … --label maintenance-manager --label mw-area-ui` with template sections **Description**, **Expected behavior & manual test hints**, **Area**.
 
@@ -48,10 +48,10 @@ Area from label `mw-area-<name>` or `### Area` in the issue body.
 **Local preflight:**
 
 ```bash
-just init-local-data && PYTHONPATH=src uv run python -c "from maintenance_manager.config import get_settings; get_settings(); print('config ok')"
+PYTHONPATH=src uv run python -c "from maintenance_manager.config import get_settings; get_settings(); print('config ok')"
 ```
 
-**Browser smoke:** with **notion** store, start **`just ui`** and walk month picker, filters, Done / Won't do against your workspace. Default **local** store: confirm task cards render after `just init-local-data`.
+**Browser smoke:** start **`just ui`** (needs Notion keys in `.env`) and walk month picker, filters, Done / Won't do against your workspace.
 
 State in chat and PR:
 
@@ -69,7 +69,7 @@ Do not close backlog issues by hand — merge with `Closes #N`.
 
 ## User workflow
 
-Run **`just ui`** (or **`just maintenance-ui`**) for the monthly maintenance board. Local dev: **`just init-local-data`** once.
+Run **`just ui`** (or **`just maintenance-ui`**) for the monthly maintenance board.
 
 After **`just setup`**, `.cursor/skills/developing-with-streamlit` symlinks from Streamlit skills. **`tidy-first`** is under `.cursor/skills/`. **`/tidy-project`** is shared under `.cursor/commands/shared/`.
 

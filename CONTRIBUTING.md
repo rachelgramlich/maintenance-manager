@@ -332,11 +332,11 @@ text = "line one\nline two\nline three"
 
 ```
 src/maintenance_manager/
-├── config.py     # Settings (local / notion store)
+├── config.py     # Settings
 ├── domain/       # Schedule logic + month board assembly
 ├── models.py     # Template, Completion, BoardTask
-├── scripts/      # Local data seeding
-├── store/        # TaskStore implementations (local JSON, Notion)
+├── scripts/      # One-off Notion migration / audit scripts
+├── store/        # TaskStore (Notion)
 └── ui/           # Streamlit app, theme, styles
 ```
 

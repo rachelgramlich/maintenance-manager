@@ -1,4 +1,4 @@
-"""Holistic headless smoke: app load and primary shell (CI-safe, local JSON store)."""
+"""Holistic headless smoke: app load and primary shell (CI-safe, in-memory fake store)."""
 
 from __future__ import annotations
 
@@ -78,4 +78,47 @@ def test_holistic_first_run_renders_board_shell() -> None:
         i.label or "" for i in at.text_input
     )
     assert "Timezone" in settings_blob
-    assert "Store mode" in settings_blob
+
+
+def test_add_task_page_creates_task_and_opens_it_on_board() -> None:
+    at = apptest_start_app(timeout=120)
+    add_btn = [b for b in at.button if "Add task" in (b.label or "")]
+    assert add_btn, "Sidebar Add task button missing"
+    add_btn[0].click().run(timeout=120)
+    apptest_assert_no_exception(at, context="add task page")
+
+    at.text_input(key="task_new_name").input("Clean gutters").run(timeout=120)
+    at.selectbox(key="task_new_area").select("Exterior").run(timeout=120)
+    at.selectbox(key="task_new_due_month").select(11).run(timeout=120)
+    at.button(key="task_new_save").click().run(timeout=120)
+    apptest_assert_no_exception(at, context="add task save")
+
+    assert at.session_state.page == "board"
+    assert at.session_state.mw_board_month == 11
+    blob = " ".join(m.value or "" for m in at.markdown)
+    assert "Clean gutters" in blob, "New task should open in the details drawer"
+
+
+def test_add_task_requires_a_name() -> None:
+    at = apptest_start_app(timeout=120)
+    next(b for b in at.button if "Add task" in (b.label or "")).click().run(timeout=120)
+    at.button(key="task_new_save").click().run(timeout=120)
+    apptest_assert_no_exception(at, context="add task empty name")
+    assert any("name is required" in (w.value or "") for w in at.warning)
+    assert at.session_state.page == "add_task"
+
+
+def test_edit_mode_saves_and_refreshes_board() -> None:
+    at = apptest_start_app(timeout=120)
+    next(b for b in at.button if b.label == "Details").click().run(timeout=120)
+    next(t for t in at.toggle if t.label == "Edit mode").set_value(True).run(timeout=120)
+    apptest_assert_no_exception(at, context="edit mode")
+
+    tid = at.session_state.drawer_task[0]
+    at.text_input(key=f"task_{tid}_name").input("Renamed task").run(timeout=120)
+    at.button(key=f"task_{tid}_save").click().run(timeout=120)
+    apptest_assert_no_exception(at, context="edit save")
+
+    assert at.session_state.drawer_edit is False
+    blob = " ".join(m.value or "" for m in at.markdown)
+    assert "Renamed task" in blob, "Board/drawer should show the edited name after save"

@@ -17,9 +17,7 @@ def render_settings_page(settings: Settings) -> None:
 
     st.subheader("Data & time")
     st.text_input("Timezone", value=settings.timezone, disabled=True)
-    st.text_input("Store mode", value=settings.store, disabled=True)
-    if settings.store == "notion":
-        st.caption("Notion database IDs and API key are configured in deployment secrets only.")
+    st.caption("Notion database IDs and API key are configured in deployment secrets only.")
 
     st.subheader("Access control")
     st.checkbox("Require Google sign-in", value=settings.require_auth, disabled=True)

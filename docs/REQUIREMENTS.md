@@ -1,6 +1,6 @@
 # Household recurring tasks — requirements & specification
 
-> **Scope note (2026-11):** Shipped v1 is documented in [FEATURES.md](./FEATURES.md) and [ARCHITECTURE.md](./ARCHITECTURE.md). **Production data** is **Notion** (three databases) with **local JSON** for dev/CI only. Google Sheet is a **one-time migration source**, not a live backend. Sections below retain historical user stories where still relevant; defer to ARCHITECTURE when they conflict.
+> **Scope note (2026-11):** Shipped v1 is documented in [FEATURES.md](./FEATURES.md) and [ARCHITECTURE.md](./ARCHITECTURE.md). **Production data** is **Notion** (three databases). Google Sheet is a **one-time migration source**, not a live backend. Sections below retain historical user stories where still relevant; defer to ARCHITECTURE when they conflict.
 
 **Status:** Historical requirements + open product ideas  
 **Product:** Streamlit **monthly maintenance board** on Notion (task catalog, completions, contractors)  

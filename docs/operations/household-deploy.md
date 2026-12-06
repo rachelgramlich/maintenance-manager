@@ -37,8 +37,7 @@ Each app needs its own `[auth].redirect_uri` and a **new** `cookie_secret` in Cl
 
 | Secret | Purpose |
 | --- | --- |
-| `NOTION_*`, unprefixed app keys (`STORE`, `TASKS_DS_ID`, …) | Notion store (see `docs/NOTION_SETUP.md`) |
-| `STORE` | `notion` |
+| `NOTION_*`, unprefixed app keys (`TASKS_DS_ID`, …) | Notion store (see `docs/NOTION_SETUP.md`) |
 | `[auth]` | Google OIDC (`client_id`, `client_secret`, `redirect_uri`, `cookie_secret`, `server_metadata_url`) |
 | `REQUIRE_AUTH` | `true` |
 | `AUTH_EMAIL_ALLOWLIST` | Comma-separated household emails |
@@ -69,7 +68,6 @@ Verify: submit **Send feedback** → `gh issue list --label user-feedback-inbox 
 | Setting | Local `just ui` | Cloud |
 | --- | --- | --- |
 | `REQUIRE_AUTH` | `false` | `true` |
-| Store | `local` or `notion` | `notion` |
 | Feedback | GitHub when token set | GitHub |
 
 ## Troubleshooting

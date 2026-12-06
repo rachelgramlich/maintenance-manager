@@ -23,7 +23,7 @@ def test_build_session_log_records_overdue_ids(tmp_path) -> None:
             last_done_notes="",
         )
     ]
-    trace = BoardSessionTrace(month_key="2026-11", store_mode="local")
+    trace = BoardSessionTrace(month_key="2026-11")
     trace.record_board(rows)
     log = build_session_log(trace, built_at=datetime(2026, 11, 20, tzinfo=UTC))
 
