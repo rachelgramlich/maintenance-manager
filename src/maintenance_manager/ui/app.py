@@ -176,8 +176,6 @@ def main() -> None:
         st.session_state.drawer_edit = False
     if "mw_area_filter" not in st.session_state:
         st.session_state.mw_area_filter = []
-    if "mw_sidebar_collapsed" not in st.session_state:
-        st.session_state.mw_sidebar_collapsed = False
     if "mw_board_year" not in st.session_state:
         st.session_state.mw_board_year = today.year
     if "mw_board_month" not in st.session_state:
@@ -192,71 +190,34 @@ def main() -> None:
     if "mw_season_filter" not in st.session_state:
         st.session_state.mw_season_filter = []
 
-    if st.session_state.drawer_task and st.session_state.mw_sidebar_collapsed:
-        st.session_state.mw_sidebar_collapsed = False
-
-    collapsed = st.session_state.mw_sidebar_collapsed
-    layout_marker = "mw-layout-sidebar-collapsed" if collapsed else "mw-layout-sidebar-expanded"
-    st.markdown(
-        f'<span class="{layout_marker}" aria-hidden="true"></span>',
-        unsafe_allow_html=True,
-    )
-
     with st.sidebar:
-        if collapsed:
-            st.markdown(
-                '<span class="mw-sidebar-rail" aria-hidden="true"></span>',
-                unsafe_allow_html=True,
-            )
-            if st.button(
-                "▶",
-                key="mw_sidebar_expand",
-                help="Expand navigation",
-                type="secondary",
-            ):
-                st.session_state.mw_sidebar_collapsed = False
-                st.rerun()
-        else:
-            _, collapse_col = st.columns([5, 1])
-            with collapse_col:
-                if st.button(
-                    "◀",
-                    key="mw_sidebar_collapse",
-                    help="Collapse navigation",
-                    type="secondary",
-                ):
-                    st.session_state.mw_sidebar_collapsed = True
-                    st.rerun()
-            st.divider()
+        if st.button(
+            "Monthly board",
+            use_container_width=True,
+            type="primary" if st.session_state.page == "board" else "secondary",
+        ):
+            st.session_state.page = "board"
+            st.rerun()
 
-        if not collapsed:
-            if st.button(
-                "Monthly board",
-                use_container_width=True,
-                type="primary" if st.session_state.page == "board" else "secondary",
-            ):
-                st.session_state.page = "board"
-                st.rerun()
+        if st.button(
+            "📝  Add task",
+            use_container_width=True,
+            type="primary" if st.session_state.page == "add_task" else "secondary",
+            key="add_task_nav",
+        ):
+            st.session_state.page = "add_task"
+            st.rerun()
 
-            if st.button(
-                "📝  Add task",
-                use_container_width=True,
-                type="primary" if st.session_state.page == "add_task" else "secondary",
-                key="add_task_nav",
-            ):
-                st.session_state.page = "add_task"
-                st.rerun()
+        if st.button(
+            "⚙️  Settings",
+            use_container_width=True,
+            type="primary" if st.session_state.page == "settings" else "secondary",
+            key="settings_nav",
+        ):
+            st.session_state.page = "settings"
+            st.rerun()
 
-            if st.button(
-                "⚙️  Settings",
-                use_container_width=True,
-                type="primary" if st.session_state.page == "settings" else "secondary",
-                key="settings_nav",
-            ):
-                st.session_state.page = "settings"
-                st.rerun()
-
-        if st.session_state.page == "board" and not collapsed:
+        if st.session_state.page == "board":
             st.markdown("**Filter by month**")
             year = st.number_input(
                 "Year",
@@ -338,13 +299,6 @@ def main() -> None:
                     )
                 else:
                     st.caption("No session log yet — open the monthly board.")
-        elif st.session_state.page == "board":
-            year = int(st.session_state.mw_board_year)
-            month = int(st.session_state.mw_board_month)
-            show_closed = bool(st.session_state.mw_show_closed)
-            area_filter = list(st.session_state.mw_area_filter)
-            type_filter = list(st.session_state.mw_type_filter)
-            season_filter = list(st.session_state.mw_season_filter)
         else:
             year = today.year
             month = today.month
@@ -353,16 +307,15 @@ def main() -> None:
             type_filter = []
             season_filter = []
 
-        if not collapsed:
-            st.divider()
-            st.markdown('<div style="margin-top: 2rem;"></div>', unsafe_allow_html=True)
-            if st.button(
-                "👥  Manage contractors",
-                use_container_width=True,
-                type="primary" if st.session_state.page == "contractors" else "secondary",
-            ):
-                st.session_state.page = "contractors"
-                st.rerun()
+        st.divider()
+        st.markdown('<div style="margin-top: 2rem;"></div>', unsafe_allow_html=True)
+        if st.button(
+            "👥  Manage contractors",
+            use_container_width=True,
+            type="primary" if st.session_state.page == "contractors" else "secondary",
+        ):
+            st.session_state.page = "contractors"
+            st.rerun()
 
     if st.session_state.page == "contractors":
         render_contractors_admin(get_store())
