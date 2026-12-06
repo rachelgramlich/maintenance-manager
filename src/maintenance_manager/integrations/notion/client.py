@@ -37,6 +37,8 @@ def plain_text(prop: dict[str, Any] | None) -> str:
         parts = prop.get("title") or []
     elif prop.get("type") == "rich_text":
         parts = prop.get("rich_text") or []
+    elif prop.get("type") in ("phone_number", "email", "url"):
+        return str(prop.get(prop["type"]) or "")
     else:
         return ""
     return "".join(part.get("plain_text", "") for part in parts)
@@ -82,6 +84,21 @@ def rich_text_value(text: str) -> dict[str, Any]:
     if not text:
         return {"rich_text": []}
     return {"rich_text": [{"type": "text", "text": {"content": text[:2000]}}]}
+
+
+def phone_number_value(text: str) -> dict[str, Any]:
+    """Notion phone_number property; empty clears it."""
+    return {"phone_number": text.strip() or None}
+
+
+def email_value(text: str) -> dict[str, Any]:
+    """Notion email property; empty clears it."""
+    return {"email": text.strip() or None}
+
+
+def url_value(text: str) -> dict[str, Any]:
+    """Notion url property; empty clears it."""
+    return {"url": text.strip() or None}
 
 
 def title_value(text: str) -> dict[str, Any]:
