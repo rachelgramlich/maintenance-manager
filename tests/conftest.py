@@ -1,24 +1,19 @@
-"""Shared pytest fixtures for local store + settings cache."""
+"""Shared pytest fixtures: every test gets an in-memory store, never Notion."""
 
 from __future__ import annotations
-
-import json
-from pathlib import Path
 
 import pytest
 
 from maintenance_manager.config import get_settings
-from maintenance_manager.scripts.seed_local_data import SAMPLE
+from maintenance_manager.store import factory
+from tests.fake_store import FakeTaskStore
 
 
 @pytest.fixture(autouse=True)
-def _local_store(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Point every test at an isolated local JSON store with sample templates."""
-    data_path = tmp_path / "maintenance_manager" / "data.json"
-    data_path.parent.mkdir(parents=True, exist_ok=True)
-    data_path.write_text(json.dumps(SAMPLE, indent=2), encoding="utf-8")
-    monkeypatch.setenv("STORE", "local")
-    monkeypatch.setenv("LOCAL_DATA_PATH", str(data_path))
+def fake_store(monkeypatch: pytest.MonkeyPatch) -> FakeTaskStore:
+    """Replace ``get_store`` so UI and domain tests run against in-memory sample data."""
+    store = FakeTaskStore()
+    monkeypatch.setattr(factory, "get_store", lambda: store)
     get_settings.cache_clear()
-    yield
+    yield store
     get_settings.cache_clear()

@@ -1,4 +1,4 @@
-"""Board session debug logs (local JSON + feedback attachment)."""
+"""Board session debug logs (local files + feedback attachment)."""
 
 from __future__ import annotations
 
@@ -25,7 +25,6 @@ def session_history_dir() -> Path:
 @dataclass
 class BoardSessionTrace:
     month_key: str
-    store_mode: str
     filters: dict[str, list[str]] = field(default_factory=dict)
     task_ids_rendered: list[str] = field(default_factory=list)
     overdue_ids: list[str] = field(default_factory=list)
@@ -48,7 +47,6 @@ def build_session_log(
         "schema_version": SESSION_LOG_SCHEMA_VERSION,
         "built_at": when.isoformat(),
         "month_key": trace.month_key,
-        "store_mode": trace.store_mode,
         "timezone": get_settings().timezone,
         "filters": trace.filters,
         "task_ids_rendered": list(trace.task_ids_rendered),

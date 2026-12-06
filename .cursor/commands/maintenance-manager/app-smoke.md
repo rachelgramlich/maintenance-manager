@@ -15,7 +15,7 @@ just smoke-ui
 
 Same tests also run under **`just check`** / **`just ci`** (marker `holistic_ui_smoke`).
 
-**Covers (local JSON store via pytest fixtures):**
+**Covers (in-memory fake store via pytest fixtures):**
 
 - Import/load `src/maintenance_manager/ui/app.py` (no module-level `ImportError`)
 - AppTest first run (hero, sidebar Refresh, open task Done button)
@@ -24,9 +24,8 @@ Implementation: `tests/ui/test_holistic_ui_smoke_apptest.py`, helpers in `tests/
 
 ## Required for UI PRs: browser smoke
 
-1. `just init-local-data`
-2. `just ui` (port **8765**)
-3. Confirm month board loads; toggle **Show done & won't do**; mark a task **Done** or **Won't do** on a throwaway month if needed (local JSON only)
+1. `just ui` (port **8765**)
+2. Confirm month board loads; toggle **Show done & won't do**; mark a task **Done** or **Won't do** on a throwaway month if needed
 
 ## PR / chat sign-off lines
 

@@ -15,7 +15,7 @@
 - **Details drawer:** instructions (URLs inline), contractor (relation); view + **edit** template fields (Edit mode toggle).
 - **Add task:** sidebar page to create a new task template (annual or monthly); opens it on the board after saving.
 - **Manage contractors:** CRUD + “used by N tasks”; link from drawer.
-- **Source of truth:** **Notion** (three databases). **Local JSON** for dev/CI only.
+- **Source of truth:** **Notion** (three databases).
 - One-time **migration** from Ocala xlsx `Home Maintenance` tab.
 - Streamlit app; develop in Cursor.
 

@@ -391,7 +391,7 @@ def main() -> None:
         board = load_board(year, month, show_closed)
     except Exception as exc:
         st.error(f"Could not load tasks: {exc}")
-        st.info("Local mode: run `just init-local-data` then `just ui`.")
+        st.info("Check the Notion settings in `.env` or Streamlit secrets (see README).")
         return
 
     if area_filter:
@@ -403,7 +403,6 @@ def main() -> None:
 
     trace = BoardSessionTrace(
         month_key=f"{year:04d}-{month:02d}",
-        store_mode=settings.store,
         filters={
             "areas": area_filter,
             "types": type_filter,

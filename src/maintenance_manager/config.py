@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -18,12 +17,7 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    store: Literal["local", "notion"] = "local"
     timezone: str = "America/New_York"
-    local_data_path: Path = Field(
-        default_factory=lambda: _REPO_ROOT / ".local" / "maintenance_manager" / "data.json",
-        validation_alias="LOCAL_DATA_PATH",
-    )
     notion_api_key: str = Field(default="", validation_alias="NOTION_API_KEY")
     notion_tasks_ds_id: str = Field(default="", validation_alias="TASKS_DS_ID")
     notion_contractors_ds_id: str = Field(default="", validation_alias="CONTRACTORS_DS_ID")

@@ -37,7 +37,6 @@ def _notion_page_from_template(t: Template) -> dict:
 
 @pytest.fixture
 def notion_settings(monkeypatch: pytest.MonkeyPatch) -> Settings:
-    monkeypatch.setenv("STORE", "notion")
     monkeypatch.setenv("NOTION_API_KEY", "secret_test")
     monkeypatch.setenv("TASKS_DS_ID", "tasks-ds")
     monkeypatch.setenv("CONTRACTORS_DS_ID", "ctr-ds")

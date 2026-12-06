@@ -1,4 +1,4 @@
-"""Holistic headless smoke: app load and primary shell (CI-safe, local JSON store)."""
+"""Holistic headless smoke: app load and primary shell (CI-safe, in-memory fake store)."""
 
 from __future__ import annotations
 
@@ -78,7 +78,6 @@ def test_holistic_first_run_renders_board_shell() -> None:
         i.label or "" for i in at.text_input
     )
     assert "Timezone" in settings_blob
-    assert "Store mode" in settings_blob
 
 
 def test_add_task_page_creates_task_and_opens_it_on_board() -> None:

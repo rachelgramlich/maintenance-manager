@@ -139,8 +139,6 @@ def render_task_form(
         if existing:
             return store.update_task(draft)
         return store.create_task(finalize_new_task(draft))
-    except NotImplementedError:
-        st.warning("This data store doesn't support saving tasks.")
     except Exception as err:
         st.warning(f"Couldn't save the task: {err}")
     return None

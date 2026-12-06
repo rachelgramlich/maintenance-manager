@@ -11,7 +11,7 @@ description: Hands-on Streamlit app review → findings report → grouped GitHu
 
 ## Prerequisites
 
-- Repo root workspace; local store via **`just init-local-data`** (default) or configured backend.
+- Repo root workspace; Notion keys configured in `.env`.
 - **`gh`** authenticated when filing issues.
 - Read **`.cursor/skills/developing-with-streamlit/SKILL.md`** when interpreting Streamlit behavior.
 

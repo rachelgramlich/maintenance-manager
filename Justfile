@@ -53,9 +53,6 @@ ui *ARGS:
 maintenance-ui *ARGS:
     @just ui {{ARGS}}
 
-init-local-data:
-    uv run python -m maintenance_manager.scripts.seed_local_data
-
 clean:
     find . -type d -name __pycache__ -exec rm -r {} + 2>/dev/null || true
     find . -type d -name .pytest_cache -exec rm -r {} + 2>/dev/null || true

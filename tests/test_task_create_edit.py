@@ -1,7 +1,8 @@
-"""Add-task and edit-task persistence (local store + Notion contract)."""
+"""Add-task and edit-task persistence (Notion contract + in-memory fake)."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from unittest.mock import MagicMock
 
 import pytest
@@ -9,56 +10,19 @@ import pytest
 from maintenance_manager.config import Settings, get_settings
 from maintenance_manager.integrations.notion import client as nc
 from maintenance_manager.models import Template
-from maintenance_manager.store.factory import get_store
-from maintenance_manager.store.local import LocalTaskStore
 from maintenance_manager.store.notion import NotionTaskStore
 from maintenance_manager.ui.views.task_form import finalize_new_task
+from tests.fake_store import FakeTaskStore
 
 
-def _local() -> LocalTaskStore:
-    store = get_store()
-    assert isinstance(store, LocalTaskStore)
-    return store
-
-
-def test_local_create_task_assigns_id_and_persists() -> None:
-    store = _local()
-    before = len(store.list_templates())
-    created = store.create_task(
+def test_fake_store_create_assigns_id_and_update_persists(fake_store: FakeTaskStore) -> None:
+    created = fake_store.create_task(
         Template(task_id="", name="Clean gutters", due_month=11, area="Exterior")
     )
     assert created.task_id
-    templates = store.list_templates()
-    assert len(templates) == before + 1
-    assert next(t for t in templates if t.task_id == created.task_id).name == "Clean gutters"
-
-
-def test_local_update_task_persists_every_field() -> None:
-    store = _local()
-    original = next(t for t in store.list_templates() if t.task_id == "gfci-april")
-    edited = Template(
-        task_id=original.task_id,
-        name="Test GFCI outlets",
-        due_month=6,
-        area="Safety",
-        cadence="monthly",
-        active=False,
-        month_name="June",
-        task_type="Inspect/Test",
-        effort="S",
-        priority="Low",
-        season="Summer",
-        instructions="Press test, then reset.",
-        stable_key=original.stable_key,
-    )
-    store.update_task(edited)
-    reloaded = next(t for t in store.list_templates() if t.task_id == "gfci-april")
-    assert reloaded == edited
-
-
-def test_local_update_unknown_task_raises() -> None:
-    with pytest.raises(KeyError):
-        _local().update_task(Template(task_id="nope", name="x", due_month=1, area="Other"))
+    edited = replace(created, name="Clean all gutters", cadence="monthly", active=False)
+    fake_store.update_task(edited)
+    assert next(t for t in fake_store.templates if t.task_id == created.task_id) == edited
 
 
 def test_finalize_new_task_fills_month_label_and_stable_key() -> None:
@@ -76,7 +40,6 @@ def test_finalize_new_task_fills_month_label_and_stable_key() -> None:
 
 @pytest.fixture
 def notion_settings(monkeypatch: pytest.MonkeyPatch) -> Settings:
-    monkeypatch.setenv("STORE", "notion")
     monkeypatch.setenv("NOTION_API_KEY", "secret_test")
     monkeypatch.setenv("TASKS_DS_ID", "tasks-ds")
     monkeypatch.setenv("CONTRACTORS_DS_ID", "ctr-ds")
