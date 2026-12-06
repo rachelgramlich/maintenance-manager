@@ -41,7 +41,7 @@ Same keys in every app; only the hue changes per app.
 | Page | `backgroundColor` | `#b8cdf4` | `#e6e0f2` | `#ffe4f0` |
 | Cards / inputs | `secondaryBackgroundColor` | `#ffffff` | `#f8f6fc` | `#fff9fc` |
 | Text | `textColor` | `#1e2f55` | `#3a2849` | `#5c1040` |
-| Border | `borderColor` | `#bccdee` | `#a894c8` | `#e8b4cc` |
+| Border | `borderColor` | `#bccdee` | `#a894c8` | `#d48aad` |
 | Sidebar | `[theme.sidebar] backgroundColor` | `#e8effc` | `#f8f6fc` | `#fff9fc` |
 
 Shared: `base = "light"`, `baseRadius = "10px"`, `showWidgetBorder = true`,
@@ -51,5 +51,5 @@ Shared: `base = "light"`, `baseRadius = "10px"`, `showWidgetBorder = true`,
 
 Each repo has a small test that renders the app headless and checks the sidebar holds the
 brand, page links, Notion hub link and feedback, and that the main area holds none of the
-utilities (`tests/ui/test_ui_shell.py` in maintenance, `test_ui_shell.py` in grocery's UI
-tests). If an app moves a utility back into the main area, CI fails.
+utilities (`tests/ui/test_ui_shell.py` in maintenance,
+`tests/src/grocery_manager/ui/test_ui_shell.py` in grocery; Gift can add one the same way). If an app moves a utility back into the main area, CI fails.
