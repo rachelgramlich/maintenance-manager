@@ -140,7 +140,7 @@ def _render_item(
 
 
 def render_todo_page(store: TaskStore, today: date, on_change: Callable[[], None]) -> None:
-    st.header("To-do list")
+    st.header("To-Do List")
     st.caption(
         "One-time jobs that don't repeat: things for the electrician, the plumber, or DIY. "
         "Done items drop off the list."

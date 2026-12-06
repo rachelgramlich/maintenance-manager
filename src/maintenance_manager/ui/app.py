@@ -112,7 +112,7 @@ APP_DISPLAY_NAME = "Maintenance Manager"
 
 
 def _render_add_task_page() -> None:
-    st.header("Add task")
+    st.header("Add Task")
     st.caption(
         "Recurring tasks appear on the monthly board for their due month (or every month). "
         "One-time tasks go on the To-do list."
@@ -150,7 +150,7 @@ def _render_main_hero(month_label_long: str) -> None:
     st.markdown(
         '<div class="mw-hero">'
         f'<h1 class="mw-board-month">{month_label_long}</h1>'
-        '<p class="mw-hero-sub">Monthly board</p>'
+        '<p class="mw-hero-sub">Monthly Board</p>'
         "</div>",
         unsafe_allow_html=True,
     )

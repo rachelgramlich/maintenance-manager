@@ -387,7 +387,7 @@ html {
 /* Sidebar shell — same order and look as Gift Manager (docs/UI_SHELL.md):
    brand, page links, divider, page filters, then Notion hub / feedback / today. */
 .mw-brand {
-    font-size: 19px;
+    font-size: 20px;
     font-weight: 700;
     color: var(--mw-text);
     line-height: 1.3;

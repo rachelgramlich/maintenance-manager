@@ -15,7 +15,7 @@ TRADES = ["Plumber", "HVAC", "Electrician", "General", "Duct cleaning", "Other"]
 
 
 def render_contractors_admin(store: TaskStore) -> None:
-    st.header("Manage contractors")
+    st.header("Manage Contractors")
     st.caption("Contact records linked from task details. Store: " + type(store).__name__)
 
     contractors = store.list_contractors(active_only=False)
