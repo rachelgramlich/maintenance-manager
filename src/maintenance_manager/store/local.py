@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import uuid
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -42,6 +43,25 @@ def _parse_templates(raw: list[dict]) -> list[Template]:
         )
         for row in raw
     ]
+
+
+def _template_to_raw(t: Template) -> dict:
+    return {
+        "task_id": t.task_id,
+        "name": t.name,
+        "due_month": t.due_month,
+        "area": t.area,
+        "cadence": t.cadence,
+        "active": t.active,
+        "month_name": t.month_name,
+        "task_type": t.task_type,
+        "effort": t.effort,
+        "priority": t.priority,
+        "season": t.season,
+        "instructions": t.instructions,
+        "contractor_id": t.contractor_id,
+        "stable_key": t.stable_key,
+    }
 
 
 def _parse_completions(raw: list[dict]) -> list[Completion]:
@@ -205,41 +225,21 @@ class LocalTaskStore(TaskStore):
 
     def update_task(self, template: Template) -> Template:
         data = self._load()
-        templates = _parse_templates(data.get("templates", []))
-        updated = template
-        out_raw: list[dict] = []
-        for t in templates:
-            if t.task_id == template.task_id:
-                updated = template
-            rec = {
-                "task_id": t.task_id,
-                "name": t.name,
-                "due_month": t.due_month,
-                "area": t.area,
-                "cadence": t.cadence,
-                "active": t.active,
-                "month_name": t.month_name,
-                "task_type": t.task_type,
-                "effort": t.effort,
-                "priority": t.priority,
-                "season": t.season,
-                "instructions": t.instructions,
-                "contractor_id": t.contractor_id,
-                "stable_key": t.stable_key,
-            }
-            if t.task_id == template.task_id:
-                rec = {
-                    **rec,
-                    "name": template.name,
-                    "area": template.area,
-                    "priority": template.priority,
-                    "instructions": template.instructions,
-                    "contractor_id": template.contractor_id,
-                    "task_type": template.task_type,
-                    "effort": template.effort,
-                    "season": template.season,
-                }
-            out_raw.append(rec)
-        data["templates"] = out_raw
+        raw = data.get("templates", [])
+        for i, existing in enumerate(raw):
+            if str(existing.get("task_id")) == template.task_id:
+                raw[i] = _template_to_raw(template)
+                break
+        else:
+            msg = f"Unknown task_id: {template.task_id}"
+            raise KeyError(msg)
+        data["templates"] = raw
         self._save(data)
-        return updated
+        return template
+
+    def create_task(self, template: Template) -> Template:
+        data = self._load()
+        created = replace(template, task_id=uuid.uuid4().hex[:12])
+        data.setdefault("templates", []).append(_template_to_raw(created))
+        self._save(data)
+        return created

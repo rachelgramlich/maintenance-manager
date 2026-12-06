@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import html
-from datetime import date
 
 import streamlit as st
 
@@ -9,6 +8,7 @@ from maintenance_manager.domain.display import display_task_name
 from maintenance_manager.domain.schedule import period_full_month_year_label
 from maintenance_manager.models import BoardTask, Template, Urgency
 from maintenance_manager.store.base import TaskStore
+from maintenance_manager.ui.views.task_form import render_task_form
 
 
 def task_context_fields(template: Template, period: str) -> list[tuple[str, str]]:
@@ -79,7 +79,8 @@ def _empty_value() -> None:
     st.markdown('<p class="mw-drawer-empty">—</p>', unsafe_allow_html=True)
 
 
-def render_drawer(row: BoardTask, store: TaskStore, *, editing: bool) -> None:
+def render_drawer(row: BoardTask, store: TaskStore, *, editing: bool) -> Template | None:
+    """Render the details drawer. Returns the saved template when an edit was saved."""
     t = row.template
     title = html.escape(display_task_name(t.name))
     badge = _status_badge_html(row.urgency, period=row.period)
@@ -90,10 +91,10 @@ def render_drawer(row: BoardTask, store: TaskStore, *, editing: bool) -> None:
 
     if editing:
         _section_title("Edit task", first=True)
-        _edit_form(t, store)
+        saved = render_task_form(store, t)
         if t.notion_url:
             st.link_button("Open in Notion", t.notion_url)
-        return
+        return saved
 
     _section_title("Task details", first=True)
     _render_task_context(t, row.period)
@@ -135,106 +136,4 @@ def render_drawer(row: BoardTask, store: TaskStore, *, editing: bool) -> None:
     else:
         _empty_value()
     st.caption("Completion history is read-only here.")
-
-
-def _edit_form(template: Template, store: TaskStore) -> None:
-    name = st.text_input("Task name", value=template.name)
-    instructions = st.text_area(
-        "Instructions",
-        value=template.instructions,
-        height=120,
-        help="How to do the task. Paste URLs here if you need reference links.",
-    )
-    areas = [
-        "HVAC",
-        "Plumbing",
-        "Exterior",
-        "Laundry",
-        "Appliances",
-        "Safety",
-        "Pest",
-        "Electrical",
-        "Other",
-    ]
-    area_idx = areas.index(template.area) if template.area in areas else len(areas) - 1
-    area = st.selectbox("Area", areas, index=area_idx)
-    prios = ["High", "Medium", "Low"]
-    priority = st.selectbox(
-        "Priority",
-        prios,
-        index=prios.index(template.priority),
-    )
-    types = ["Replace", "Service", "Clean", "Inspect/Test", ""]
-    type_idx = types.index(template.task_type) if template.task_type in types else len(types) - 1
-    task_type = st.selectbox("Type", types, index=type_idx)
-    efforts = ["XS", "S", "M", ""]
-    effort_idx = efforts.index(template.effort) if template.effort in efforts else len(efforts) - 1
-    effort = st.selectbox("Effort", efforts, index=effort_idx)
-    seasons = ["", "Winter", "Spring", "Summer", "Fall"]
-    season_idx = seasons.index(template.season) if template.season in seasons else 0
-    season = st.selectbox("Season", seasons, index=season_idx)
-    month_names = [
-        "",
-        "January",
-        "February",
-        "March",
-        "April",
-        "May",
-        "June",
-        "July",
-        "August",
-        "September",
-        "October",
-        "November",
-        "December",
-    ]
-    due_month = st.selectbox(
-        "Due month",
-        list(range(1, 13)),
-        index=max(0, template.due_month - 1),
-        format_func=lambda m: date(2000, m, 1).strftime("%B"),
-    )
-    month_name = st.selectbox(
-        "Month label",
-        month_names,
-        index=month_names.index(template.month_name) if template.month_name in month_names else 0,
-    )
-    cadence_options = ["annual", "monthly"]
-    cadence = st.selectbox(
-        "Cadence",
-        cadence_options,
-        index=cadence_options.index(template.cadence),
-    )
-    active = st.toggle("Active", value=template.active)
-    contractors = store.list_contractors()
-    ctr_names = ["— none —"] + [c.name for c in contractors]
-    ctr_ids = [None] + [c.contractor_id for c in contractors]
-    sel = 0
-    if template.contractor_id in ctr_ids:
-        sel = ctr_ids.index(template.contractor_id)
-    ctr_pick = st.selectbox("Contractor", ctr_names, index=sel)
-    ctr_id = ctr_ids[ctr_names.index(ctr_pick)] if ctr_pick != "— none —" else None
-
-    if st.button("Save task", type="primary"):
-        updated = Template(
-            task_id=template.task_id,
-            name=name,
-            due_month=due_month,
-            area=area,
-            active=active,
-            month_name=month_name,
-            task_type=task_type,
-            effort=effort,
-            priority=priority,  # type: ignore[arg-type]
-            season=season,
-            instructions=instructions,
-            contractor_id=ctr_id,
-            stable_key=template.stable_key,
-            notion_url=template.notion_url,
-            cadence=cadence,  # type: ignore[arg-type]
-        )
-        try:
-            store.update_task(updated)
-            st.success("Saved.")
-        except NotImplementedError:
-            st.warning("Task edit requires the Notion store.")
+    return None

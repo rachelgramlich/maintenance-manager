@@ -10,8 +10,8 @@ import streamlit as st
 from maintenance_manager.config import get_settings
 from maintenance_manager.domain.board import build_month_board
 from maintenance_manager.domain.display import display_task_name
-from maintenance_manager.domain.schedule import period_full_month_year_label
-from maintenance_manager.models import BoardTask, Priority, Urgency
+from maintenance_manager.domain.schedule import board_period_for_task, period_full_month_year_label
+from maintenance_manager.models import BoardTask, Priority, Template, Urgency
 from maintenance_manager.store.factory import get_store
 from maintenance_manager.ui.access_gate import enforce_access_gate
 from maintenance_manager.ui.components.feedback import render_feedback_controls
@@ -25,6 +25,7 @@ from maintenance_manager.ui.styles import inject_app_styles
 from maintenance_manager.ui.views.contractors import render_contractors_admin
 from maintenance_manager.ui.views.drawer import render_drawer
 from maintenance_manager.ui.views.settings import render_settings_page
+from maintenance_manager.ui.views.task_form import render_task_form
 
 
 def today_in_tz() -> date:
@@ -109,6 +110,33 @@ def load_board(year: int, month: int, show_closed: bool) -> list[BoardTask]:
 APP_DISPLAY_NAME = "Maintenance Manager"
 
 
+def _render_add_task_page() -> None:
+    st.header("Add task")
+    st.caption("New tasks appear on the monthly board for their due month (or every month).")
+    created = render_task_form(get_store(), None, default_month=today_in_tz().month)
+    if created:
+        _show_task_on_board(created)
+
+
+def _show_task_on_board(template: Template) -> None:
+    """After a create/edit: refresh the board and open the task's details for its due month."""
+    load_board.clear()
+    year = int(st.session_state.mw_board_year)
+    month = int(st.session_state.mw_board_month)
+    if template.cadence == "annual":
+        month = template.due_month
+        # The month picker may already be rendered this run; apply on the next run.
+        st.session_state.mw_pending_board_month = month
+    st.session_state.page = "board"
+    st.session_state.drawer_task = (
+        (template.task_id, board_period_for_task(template, year, month))
+        if template.active
+        else None
+    )
+    st.session_state.drawer_edit = False
+    st.rerun()
+
+
 def _render_main_hero(month_label_long: str) -> None:
     st.markdown(
         '<div class="mw-hero">'
@@ -154,6 +182,9 @@ def main() -> None:
         st.session_state.mw_board_year = today.year
     if "mw_board_month" not in st.session_state:
         st.session_state.mw_board_month = today.month
+    pending_month = st.session_state.pop("mw_pending_board_month", None)
+    if pending_month is not None:
+        st.session_state.mw_board_month = pending_month
     if "mw_show_closed" not in st.session_state:
         st.session_state.mw_show_closed = False
     if "mw_type_filter" not in st.session_state:
@@ -205,6 +236,15 @@ def main() -> None:
                 type="primary" if st.session_state.page == "board" else "secondary",
             ):
                 st.session_state.page = "board"
+                st.rerun()
+
+            if st.button(
+                "📝  Add task",
+                use_container_width=True,
+                type="primary" if st.session_state.page == "add_task" else "secondary",
+                key="add_task_nav",
+            ):
+                st.session_state.page = "add_task"
                 st.rerun()
 
             if st.button(
@@ -330,6 +370,10 @@ def main() -> None:
 
     if st.session_state.page == "settings":
         render_settings_page(settings)
+        return
+
+    if st.session_state.page == "add_task":
+        _render_add_task_page()
         return
 
     month_label_long = date(year, month, 1).strftime("%B %Y")
@@ -532,7 +576,9 @@ def main() -> None:
             if match:
                 edit = st.toggle("Edit mode", value=st.session_state.drawer_edit)
                 st.session_state.drawer_edit = edit
-                render_drawer(match, get_store(), editing=edit)
+                saved = render_drawer(match, get_store(), editing=edit)
+                if saved:
+                    _show_task_on_board(saved)
             else:
                 st.caption("Task not found in the current board view.")
                 if st.button("← Back", key="mw_drawer_close_empty", type="secondary"):
