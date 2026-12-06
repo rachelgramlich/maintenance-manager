@@ -13,17 +13,17 @@ from maintenance_manager.ui.views.task_form import render_task_form
 
 def task_context_fields(template: Template, period: str) -> list[tuple[str, str]]:
     """Labeled task metadata shown in the drawer view (not on board cards)."""
-    month_slot = template.month_name or str(template.due_month)
     fields: list[tuple[str, str]] = [
         ("Area", template.area or "—"),
         ("Type", template.task_type or "—"),
         ("Effort", template.effort or "—"),
         ("Priority", template.priority or "—"),
         ("Season", template.season or "—"),
-        ("Month slot", month_slot),
-        ("Period", period),
     ]
-    cadence_label = "Monthly" if template.cadence == "monthly" else "Annual"
+    if template.cadence != "once":
+        fields.append(("Month slot", template.month_name or str(template.due_month)))
+        fields.append(("Period", period))
+    cadence_label = {"monthly": "Monthly", "once": "One-time"}.get(template.cadence, "Annual")
     fields.append(("Cadence", cadence_label))
     return fields
 

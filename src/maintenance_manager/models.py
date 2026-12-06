@@ -6,7 +6,8 @@ from enum import StrEnum
 from typing import Literal
 
 CompletionStatus = Literal["in_progress", "done", "wont_do"]
-Cadence = Literal["monthly", "annual"]
+Cadence = Literal["monthly", "annual", "once"]
+ONE_TIME_PERIOD = "once"  # completion period for one-time (to-do list) tasks
 Priority = Literal["High", "Medium", "Low"]
 
 
@@ -20,7 +21,8 @@ class Urgency(StrEnum):
 
 @dataclass(frozen=True)
 class Template:
-    """Task template: annual (one board month per year) or monthly (every month)."""
+    """Task template: annual (one board month per year), monthly (every month),
+    or once (a one-time to-do list item that never appears on the monthly board)."""
 
     task_id: str
     name: str
@@ -39,6 +41,8 @@ class Template:
     notion_url: str = ""
 
     def period_key(self, year: int, *, board_month: int | None = None) -> str:
+        if self.cadence == "once":
+            return ONE_TIME_PERIOD
         if self.cadence == "monthly" and board_month is not None:
             month = board_month
         else:

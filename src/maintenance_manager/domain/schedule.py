@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from maintenance_manager.models import Completion, Template
+from maintenance_manager.models import ONE_TIME_PERIOD, Completion, Template
 
 MONTH_NAMES = {
     "january": 1,
@@ -32,6 +32,8 @@ COMPLETION_STATUS_LABELS: dict[str, str] = {
 
 def period_short_label(period: str) -> str:
     """Turn ``YYYY-MM`` into a compact month label such as ``Jun 2026``."""
+    if period == ONE_TIME_PERIOD:
+        return "One-time"
     try:
         year_s, month_s = period.split("-", 1)
         month = int(month_s)
@@ -86,7 +88,7 @@ def task_applies_to_board(
     month: int,
     completions: list[Completion],
 ) -> bool:
-    if not template.active:
+    if not template.active or template.cadence == "once":
         return False
     if template.cadence == "monthly":
         return True
@@ -99,6 +101,8 @@ def task_applies_to_board(
 
 
 def board_period_for_task(template: Template, year: int, month: int) -> str:
+    if template.cadence == "once":
+        return template.period_key(year)
     if template.cadence == "monthly":
         return template.period_key(year, board_month=month)
     return template.period_key(year)
@@ -111,7 +115,7 @@ def is_overdue(
     _today: date,
     completions: list[Completion],
 ) -> bool:
-    if template.cadence == "monthly":
+    if template.cadence in ("monthly", "once"):
         return False
     period = template.period_key(year)
     row = completion_for_period(completions, template.task_id, period)

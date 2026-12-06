@@ -54,6 +54,15 @@ def sample_templates() -> list[Template]:
             effort="S",
             priority="High",
         ),
+        Template(
+            task_id="todo-light-switch",
+            name="Replace hallway light switch",
+            due_month=1,
+            area="Electrical",
+            cadence="once",
+            priority="Medium",
+            stable_key="replace hallway light switch|electrical|once",
+        ),
     ]
 
 

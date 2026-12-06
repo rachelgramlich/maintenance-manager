@@ -26,6 +26,7 @@ from maintenance_manager.ui.views.contractors import render_contractors_admin
 from maintenance_manager.ui.views.drawer import render_drawer
 from maintenance_manager.ui.views.settings import render_settings_page
 from maintenance_manager.ui.views.task_form import render_task_form
+from maintenance_manager.ui.views.todo import render_todo_page
 
 
 def today_in_tz() -> date:
@@ -112,7 +113,10 @@ APP_DISPLAY_NAME = "Maintenance Manager"
 
 def _render_add_task_page() -> None:
     st.header("Add task")
-    st.caption("New tasks appear on the monthly board for their due month (or every month).")
+    st.caption(
+        "Recurring tasks appear on the monthly board for their due month (or every month). "
+        "One-time tasks go on the To-do list."
+    )
     created = render_task_form(get_store(), None, default_month=today_in_tz().month)
     if created:
         _show_task_on_board(created)
@@ -121,6 +125,10 @@ def _render_add_task_page() -> None:
 def _show_task_on_board(template: Template) -> None:
     """After a create/edit: refresh the board and open the task's details for its due month."""
     load_board.clear()
+    if template.cadence == "once":
+        st.session_state.page = "todo"
+        st.session_state.drawer_task = None
+        st.rerun()
     year = int(st.session_state.mw_board_year)
     month = int(st.session_state.mw_board_month)
     if template.cadence == "annual":
@@ -200,6 +208,15 @@ def main() -> None:
             st.rerun()
 
         if st.button(
+            "✅  To-do list",
+            use_container_width=True,
+            type="primary" if st.session_state.page == "todo" else "secondary",
+            key="todo_nav",
+        ):
+            st.session_state.page = "todo"
+            st.rerun()
+
+        if st.button(
             "📝  Add task",
             use_container_width=True,
             type="primary" if st.session_state.page == "add_task" else "secondary",
@@ -236,7 +253,7 @@ def main() -> None:
 
             show_closed = st.toggle("Show done & won't do", key="mw_show_closed")
             try:
-                templates = get_store().list_templates()
+                templates = [t for t in get_store().list_templates() if t.cadence != "once"]
                 areas = sorted({t.area for t in templates})
                 types = sorted({t.task_type for t in templates if t.task_type})
                 seasons = sorted({t.season for t in templates if t.season})
@@ -323,6 +340,10 @@ def main() -> None:
 
     if st.session_state.page == "settings":
         render_settings_page(settings)
+        return
+
+    if st.session_state.page == "todo":
+        render_todo_page(get_store(), today, load_board.clear)
         return
 
     if st.session_state.page == "add_task":
