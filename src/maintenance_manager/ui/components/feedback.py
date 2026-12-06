@@ -73,5 +73,5 @@ def _render_feedback_form(*, surface: str | None) -> None:
 
 
 def render_feedback_controls(*, surface: str | None = None) -> None:
-    with st.popover("Send feedback", type="secondary"):
+    with st.popover("Send feedback", type="secondary", use_container_width=True):
         _render_feedback_form(surface=surface)
