@@ -1,9 +1,18 @@
+# Same token roles as Gift Manager's config.toml (see docs/UI_SHELL.md); lavender accent.
 [theme]
 base = "light"
 primaryColor = "#6341a5"
 backgroundColor = "#e6e0f2"
 secondaryBackgroundColor = "#f8f6fc"
 textColor = "#3a2849"
+linkColor = "#6341a5"
+borderColor = "#a894c8"
+baseRadius = "10px"
+showWidgetBorder = true
+
+[theme.sidebar]
+backgroundColor = "#f8f6fc"
+secondaryBackgroundColor = "#ffffff"
 
 [browser]
 gatherUsageStats = false

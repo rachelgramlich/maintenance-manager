@@ -31,7 +31,7 @@ def test_holistic_first_run_renders_board_shell() -> None:
     apptest_assert_no_exception(at, context="board shell")
 
     markdown_blob = " ".join(m.value or "" for m in at.markdown)
-    assert "mw-hero" in markdown_blob, "Main hero must show app name and month"
+    assert "mw-hero" in markdown_blob, "Main hero must show the month title"
     assert "Maintenance Manager" in markdown_blob
     assert "mw-board-month" in markdown_blob, "Month subheader must render in main hero"
     assert "mw-card-meta-badges" in markdown_blob, (
