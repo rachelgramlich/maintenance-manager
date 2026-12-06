@@ -160,13 +160,13 @@ class NotionTaskStore(TaskStore):
         props: dict[str, Any] = {
             "Name": nc.title_value(contractor.name),
             "Trade": nc.select_value(contractor.trade),
-            "Phone": nc.rich_text_value(contractor.phone),
-            "Email": nc.rich_text_value(contractor.email),
+            # Real [MM] Contractors schema: Phone is phone_number, Email is email.
+            "Phone": nc.phone_number_value(contractor.phone),
+            "Email": nc.email_value(contractor.email),
             "Notes": nc.rich_text_value(contractor.notes),
             "Active": nc.checkbox_prop(contractor.active),
+            "Website": nc.url_value(contractor.website),
         }
-        if contractor.website:
-            props["Website"] = {"url": contractor.website}
         if contractor.contractor_id:
             updated = self._client.pages.update(
                 page_id=contractor.contractor_id,

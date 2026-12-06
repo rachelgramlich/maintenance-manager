@@ -122,7 +122,7 @@ One row per **scheduled appearance** (matches your xlsx: e.g. “Replace HVAC fi
 |----------|------|----------|--------|
 | **Name** | title | yes | Company or contact |
 | **Trade** | select | yes | Plumber, HVAC, Duct cleaning, … |
-| **Phone** | phone or text | no | `tel:` in UI |
+| **Phone** | phone_number | no | `tel:` in UI |
 | **Email** | email | no | `mailto:` in UI |
 | **Website** | url | no | |
 | **Notes** | rich text | no | |
