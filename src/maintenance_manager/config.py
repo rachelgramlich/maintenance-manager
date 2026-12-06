@@ -28,6 +28,11 @@ class Settings(BaseSettings):
         default="rachelgramlich/maintenance-manager",
         validation_alias="GITHUB_FEEDBACK_REPOSITORY",
     )
+    # Notion page that groups the [MM] databases; linked from the sidebar.
+    notion_hub_url: str = Field(
+        default="https://app.notion.com/p/41deab9e05398149bde2d52d4d86f912",
+        validation_alias="NOTION_HUB_URL",
+    )
     require_auth: bool = False
     auth_email_allowlist: str = ""
 

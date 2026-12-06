@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 import streamlit as st
 
-from maintenance_manager.config import get_settings
+from maintenance_manager.config import Settings, get_settings
 from maintenance_manager.domain.board import build_month_board
 from maintenance_manager.domain.display import display_task_name
 from maintenance_manager.domain.schedule import board_period_for_task, period_full_month_year_label
@@ -138,13 +138,69 @@ def _show_task_on_board(template: Template) -> None:
 
 
 def _render_main_hero(month_label_long: str) -> None:
+    """Page title only (the app name lives in the sidebar brand, as in Gift Manager)."""
     st.markdown(
         '<div class="mw-hero">'
-        f"<h1>{APP_DISPLAY_NAME}</h1>"
-        f'<p class="mw-hero-month mw-board-month">{month_label_long}</p>'
+        f'<h1 class="mw-board-month">{month_label_long}</h1>'
+        '<p class="mw-hero-sub">Monthly board</p>'
         "</div>",
         unsafe_allow_html=True,
     )
+
+
+NAV_PAGES: tuple[tuple[str, str, str], ...] = (
+    ("board", "🗓️  Monthly board", "nav_board"),
+    ("add_task", "📝  Add task", "add_task_nav"),
+    ("contractors", "👥  Manage contractors", "nav_contractors"),
+    ("settings", "⚙️  Settings", "settings_nav"),
+)
+
+
+def _render_sidebar_brand() -> None:
+    st.markdown(
+        f'<div class="mw-brand">🏠 {APP_DISPLAY_NAME}</div>'
+        '<div class="mw-brand-sub">Household upkeep, month by month</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _render_sidebar_nav() -> None:
+    """Page links: the current page is highlighted, the rest read as plain links."""
+    with st.container(key="mw_nav"):
+        for page, label, key in NAV_PAGES:
+            current = st.session_state.page == page
+            if st.button(
+                label,
+                key=key,
+                use_container_width=True,
+                type="primary" if current else "tertiary",
+            ):
+                st.session_state.page = page
+                st.rerun()
+
+
+def _render_sidebar_footer(settings: Settings, today: date) -> None:
+    """Notion hub, feedback, debug and today's date, at the bottom of the sidebar."""
+    hub = (settings.notion_hub_url or "").strip()
+    if hub.startswith(("http://", "https://")):
+        st.link_button("Open Notion hub ↗", hub, use_container_width=True)
+    page = st.session_state.page
+    render_feedback_controls(surface="monthly" if page == "board" else page)
+    if st.session_state.page == "board":
+        latest = latest_session_log_path()
+        with st.expander("Session debug", expanded=False):
+            if latest and latest.is_file():
+                st.caption(f"Latest log: `{latest.name}`")
+                st.download_button(
+                    "Download debug JSON",
+                    data=latest.read_text(encoding="utf-8"),
+                    file_name=latest.name,
+                    mime="application/json",
+                    use_container_width=True,
+                )
+            else:
+                st.caption("No session log yet — open the monthly board.")
+    st.caption(f"Today: {today:%a %b %-d, %Y} · {settings.timezone}")
 
 
 def _render_month_chip(month_label: str) -> None:
@@ -160,7 +216,7 @@ def main() -> None:
         page_title="Maintenance Manager",
         page_icon="🏠",
         layout="wide",
-        initial_sidebar_state="expanded",
+        initial_sidebar_state="auto",  # open on desktop, collapsed on phones (as in Gift Manager)
     )
     enforce_access_gate()
     inject_app_styles()
@@ -191,31 +247,9 @@ def main() -> None:
         st.session_state.mw_season_filter = []
 
     with st.sidebar:
-        if st.button(
-            "Monthly board",
-            use_container_width=True,
-            type="primary" if st.session_state.page == "board" else "secondary",
-        ):
-            st.session_state.page = "board"
-            st.rerun()
-
-        if st.button(
-            "📝  Add task",
-            use_container_width=True,
-            type="primary" if st.session_state.page == "add_task" else "secondary",
-            key="add_task_nav",
-        ):
-            st.session_state.page = "add_task"
-            st.rerun()
-
-        if st.button(
-            "⚙️  Settings",
-            use_container_width=True,
-            type="primary" if st.session_state.page == "settings" else "secondary",
-            key="settings_nav",
-        ):
-            st.session_state.page = "settings"
-            st.rerun()
+        _render_sidebar_brand()
+        _render_sidebar_nav()
+        st.divider()
 
         if st.session_state.page == "board":
             st.markdown("**Filter by month**")
@@ -286,19 +320,7 @@ def main() -> None:
                 st.session_state.drawer_task = None
                 st.session_state.mw_area_filter = []
                 st.rerun()
-            latest = latest_session_log_path()
-            with st.expander("Session debug", expanded=False):
-                if latest and latest.is_file():
-                    st.caption(f"Latest log: `{latest.name}`")
-                    st.download_button(
-                        "Download debug JSON",
-                        data=latest.read_text(encoding="utf-8"),
-                        file_name=latest.name,
-                        mime="application/json",
-                        use_container_width=True,
-                    )
-                else:
-                    st.caption("No session log yet — open the monthly board.")
+            st.divider()
         else:
             year = today.year
             month = today.month
@@ -307,15 +329,7 @@ def main() -> None:
             type_filter = []
             season_filter = []
 
-        st.divider()
-        st.markdown('<div style="margin-top: 2rem;"></div>', unsafe_allow_html=True)
-        if st.button(
-            "👥  Manage contractors",
-            use_container_width=True,
-            type="primary" if st.session_state.page == "contractors" else "secondary",
-        ):
-            st.session_state.page = "contractors"
-            st.rerun()
+        _render_sidebar_footer(settings, today)
 
     if st.session_state.page == "contractors":
         render_contractors_admin(get_store())
@@ -332,13 +346,6 @@ def main() -> None:
     month_label_long = date(year, month, 1).strftime("%B %Y")
 
     _render_main_hero(month_label_long)
-    _fb_pad, _fb_col = st.columns([3, 2])
-    with _fb_col:
-        st.markdown(
-            '<span class="mw-feedback-anchor" aria-hidden="true"></span>',
-            unsafe_allow_html=True,
-        )
-        render_feedback_controls(surface="monthly")
 
     try:
         board = load_board(year, month, show_closed)
@@ -422,7 +429,8 @@ def main() -> None:
                 )
                 continue
 
-            with st.container(border=True):
+            # Keyed so the card CSS can target it (white card on the tinted page, as in Gift).
+            with st.container(border=True, key=f"mw_card_{t.task_id}_{row.period}"):
                 uclass = urgency_class(row.urgency)
                 st.markdown(
                     f'<div class="mw-task-shell {uclass} mw-task--open">{title_html}</div>',

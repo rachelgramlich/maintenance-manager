@@ -13,6 +13,7 @@
     --mw-border: #a894c8;
     --mw-overdue: #b71c3a;
     --mw-overdue-bg: #fce8ec;
+    --mw-nav-active: #e6e0f2;
 }
 
 html {
@@ -270,6 +271,13 @@ html {
     color: var(--mw-text);
 }
 
+.mw-hero-sub {
+    margin: 0;
+    color: var(--mw-text-muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
 .mw-hero-month {
     margin: 0.2rem 0 0;
     color: var(--mw-text-muted);
@@ -298,6 +306,20 @@ html {
 }
 
 [data-testid="stVerticalBlockBorderWrapper"]:has(.mw-overdue.mw-task--open) {
+    border-color: var(--mw-overdue) !important;
+    border-left-width: 4px !important;
+    background: linear-gradient(90deg, var(--mw-overdue-bg) 0%, var(--mw-card-bg) 48%) !important;
+}
+
+/* Same rules keyed on the container (Streamlit 1.6x renamed the border wrapper test id). */
+[class*="st-key-mw_card_"] {
+    background: var(--mw-card-bg) !important;
+    border-color: var(--mw-border) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 1px 3px rgba(58, 40, 73, 0.07);
+}
+
+[class*="st-key-mw_card_"]:has(.mw-overdue.mw-task--open) {
     border-color: var(--mw-overdue) !important;
     border-left-width: 4px !important;
     background: linear-gradient(90deg, var(--mw-overdue-bg) 0%, var(--mw-card-bg) 48%) !important;
@@ -358,6 +380,63 @@ html {
     color: #ffffff;
     white-space: nowrap;
     font-size: 0.6rem;
+}
+
+/* Sidebar shell — same order and look as Gift Manager (docs/UI_SHELL.md):
+   brand, page links, divider, page filters, then Notion hub / feedback / today. */
+.mw-brand {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--mw-text);
+    line-height: 1.3;
+}
+
+.mw-brand-sub {
+    color: var(--mw-text-muted);
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+/* Page links: compact plain rows, current page tinted (like Gift Manager's st.page_link). */
+.st-key-mw_nav {
+    gap: 0.15rem !important;
+}
+
+.st-key-mw_nav .stButton button[kind] {
+    justify-content: flex-start !important;
+    min-height: 2.25rem !important;
+    padding: 0.3rem 0.6rem !important;
+    border-radius: 8px !important;
+    border: none !important;
+    background: transparent !important;
+    color: var(--mw-text) !important;
+}
+
+.st-key-mw_nav .stButton button[kind] > div {
+    justify-content: flex-start !important;
+    width: 100%;
+}
+
+.st-key-mw_nav .stButton button[kind]:hover,
+.st-key-mw_nav .stButton button[kind="primary"] {
+    background: var(--mw-nav-active) !important;
+}
+
+.st-key-mw_nav .stButton button[kind] p,
+.st-key-mw_nav .stButton button[kind] * {
+    color: var(--mw-text) !important;
+    -webkit-text-fill-color: var(--mw-text) !important;
+    font-weight: 500 !important;
+}
+
+.st-key-mw_nav .stButton button[kind="primary"] p {
+    font-weight: 700 !important;
+}
+
+/* Sidebar feedback popover + Notion link: full-width rows like the other sidebar buttons. */
+[data-testid="stSidebar"] [data-testid="stPopover"],
+[data-testid="stSidebar"] [data-testid="stPopover"] button {
+    width: 100% !important;
 }
 
 .mw-sidebar-brand {
@@ -612,32 +691,6 @@ html {
         width: 100vw;
         border-left: none;
     }
-}
-
-/* Send feedback — keep control inside the viewport (popover opens downward). */
-[data-testid="column"]:has(.mw-feedback-anchor) {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    justify-content: flex-start;
-}
-
-[data-testid="column"]:has(.mw-feedback-anchor) [data-testid="stPopover"] {
-    margin-top: 0.15rem;
-    width: 100%;
-    max-width: 11.5rem;
-}
-
-[data-testid="column"]:has(.mw-feedback-anchor) [data-testid="stPopover"] button {
-    width: 100% !important;
-    white-space: nowrap;
-}
-
-.stApp:has(.mw-feedback-anchor) [data-testid="stPopoverBody"] {
-    transform: translateY(0) !important;
-    bottom: auto !important;
-    top: 100% !important;
-    margin-top: 0.35rem;
 }
 
 .mw-drawer-header {
