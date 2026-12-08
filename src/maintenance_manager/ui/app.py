@@ -115,7 +115,8 @@ APP_DISPLAY_NAME = "Maintenance Manager"
 def _render_add_task_page() -> None:
     st.header("Add Task")
     st.caption(
-        "Recurring tasks appear on the monthly board for their due month (or every month). "
+        "Recurring tasks appear on the monthly board for their due month, every month, "
+        "or every 2 months from a start month. "
         "One-time tasks go on the To-do list."
     )
     created = render_task_form(get_store(), None, default_month=today_in_tz().month)
@@ -134,8 +135,14 @@ def _show_task_on_board(template: Template) -> None:
         st.rerun()
     year = int(st.session_state.mw_board_year)
     month = int(st.session_state.mw_board_month)
-    if template.cadence == "annual":
-        month = template.due_month
+    if template.cadence == "annual" or (
+        template.cadence == "bimonthly" and not template.due_in_month(month)
+    ):
+        # Every-2-months tasks off-cycle for the current board month: show the next due month.
+        if template.cadence == "bimonthly":
+            month = month % 12 + 1
+        else:
+            month = template.due_month
         # The month picker may already be rendered this run; apply on the next run.
         st.session_state.mw_pending_board_month = month
     st.session_state.page = "board"
