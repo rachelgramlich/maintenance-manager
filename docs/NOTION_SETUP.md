@@ -21,6 +21,10 @@ Relations:
 - **Tasks** ↔ **Contractors** (`Contractor` / `Tasks`)
 - **Completions** ↔ **Tasks** (`Task` / `Completions`)
 
+## Trade
+
+`[MM] Tasks` → **Trade** select (same options as `[MM] Contractors` → Trade): the kind of contractor a task needs, used when no specific contractor is linked yet.
+
 ## Cadence options
 
 `[MM] Tasks` → **Cadence** select: `Annual`, `Monthly`, `One-time`. `One-time` rows are to-do list items (not on the monthly board); their completion rows use **Period** `once`. The API adds the `One-time` option the first time the app saves such a task, as long as the integration can edit the database; you can also add it by hand.

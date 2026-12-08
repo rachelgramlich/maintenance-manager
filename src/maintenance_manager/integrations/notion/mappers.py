@@ -49,6 +49,7 @@ def page_to_template(page: dict[str, Any]) -> Template:
         season=nc.select_name(props.get("Season")),
         instructions=nc.plain_text(props.get("Instructions")),
         contractor_id=rel[0] if rel else None,
+        trade=nc.select_name(props.get("Trade")),
         stable_key=nc.plain_text(props.get("Stable key")),
         notion_url=str(page.get("url") or ""),
     )

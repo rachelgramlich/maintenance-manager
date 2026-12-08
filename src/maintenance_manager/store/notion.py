@@ -31,6 +31,7 @@ def _task_props(template: Template) -> dict[str, Any]:
         "Priority": nc.select_value(template.priority),
         "Cadence": nc.select_value(CADENCE_SELECT_LABELS[template.cadence]),
         "Instructions": nc.rich_text_value(template.instructions),
+        "Trade": nc.select_value(template.trade),
         "Active": nc.checkbox_prop(template.active),
     }
     if template.month_name:

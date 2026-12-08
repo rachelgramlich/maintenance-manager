@@ -8,29 +8,9 @@ import streamlit as st
 from maintenance_manager.config import get_settings
 from maintenance_manager.domain.display import display_task_name
 from maintenance_manager.domain.schedule import board_period_for_task
+from maintenance_manager.domain.trades import trade_choices
 from maintenance_manager.models import Contractor, Template
 from maintenance_manager.store.base import TaskStore
-
-# Same options as the [MM] Contractors "Trade" select in Notion.
-TRADES = [
-    "Plumber",
-    "HVAC",
-    "Electrician",
-    "General",
-    "Duct cleaning",
-    "Pest",
-    "Appliances",
-    "Exterior",
-    "Landscaping",
-    "Other",
-]
-
-
-def trade_choices(current: str = "") -> list[str]:
-    """Trade options for the form; keeps a value added in Notion so saving never drops it."""
-    if current and current not in TRADES:
-        return [*TRADES, current]
-    return list(TRADES)
 
 
 def render_contractors_admin(store: TaskStore) -> None:

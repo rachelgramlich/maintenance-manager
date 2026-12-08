@@ -37,6 +37,7 @@ class Template:
     season: str = ""
     instructions: str = ""
     contractor_id: str | None = None
+    trade: str = ""  # kind of contractor needed; set when no specific contractor is linked yet
     stable_key: str = ""
     notion_url: str = ""
 

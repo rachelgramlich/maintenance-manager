@@ -10,6 +10,7 @@ import streamlit as st
 
 from maintenance_manager.domain.display import display_task_name
 from maintenance_manager.domain.todo import build_todo_list, group_todo_list
+from maintenance_manager.domain.trades import TRADES
 from maintenance_manager.models import BoardTask, CompletionStatus, Template, Urgency
 from maintenance_manager.store.base import TaskStore
 from maintenance_manager.ui.views.task_form import (
@@ -24,16 +25,21 @@ DIY_OPTION = "DIY (no contractor)"
 
 def _quick_add(store: TaskStore, on_change: Callable[[], None]) -> None:
     contractors = store.list_contractors()
-    who_labels = [DIY_OPTION] + [
-        f"{c.name} · {c.trade}" if c.trade else c.name for c in contractors
+    # Options are (trade, contractor_id, label): DIY, a whole trade, or one contractor.
+    who: list[tuple[str, str | None, str]] = [("", None, DIY_OPTION)]
+    who += [(trade, None, f"Any {trade.lower()} (no contractor yet)") for trade in TRADES]
+    who += [
+        ("", c.contractor_id, f"{c.name} · {c.trade}" if c.trade else c.name) for c in contractors
     ]
-    who_ids: list[str | None] = [None] + [c.contractor_id for c in contractors]
+    who_labels = [label for _t, _c, label in who]
     with st.form("todo_quick_add", clear_on_submit=True, border=True):
         name = st.text_input(
             "New to-do", placeholder="e.g. Replace hallway light switch", key="todo_new_name"
         )
         c1, c2, c3 = st.columns(3)
-        who = c1.selectbox("Who", who_labels, help="Add an electrician etc. under Contractors.")
+        who_label = c1.selectbox(
+            "Who", who_labels, help="Pick a trade now; add the actual contractor later."
+        )
         area = c2.selectbox("Area", AREAS, index=len(AREAS) - 1)
         priority = c3.selectbox("Priority", PRIORITIES, index=1)
         notes = st.text_input("Details (optional)", placeholder="Which room, parts, links…")
@@ -51,7 +57,8 @@ def _quick_add(store: TaskStore, on_change: Callable[[], None]) -> None:
         cadence="once",
         priority=priority,  # type: ignore[arg-type]
         instructions=notes,
-        contractor_id=who_ids[who_labels.index(who)],
+        contractor_id=who[who_labels.index(who_label)][1],
+        trade=who[who_labels.index(who_label)][0],
     )
     try:
         store.create_task(finalize_new_task(draft))

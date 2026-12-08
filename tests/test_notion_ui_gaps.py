@@ -10,10 +10,10 @@ from unittest.mock import MagicMock
 import pytest
 
 from maintenance_manager.config import Settings, get_settings
+from maintenance_manager.domain.trades import TRADES, trade_choices
 from maintenance_manager.integrations.notion import client as nc
 from maintenance_manager.models import Completion
 from maintenance_manager.store.notion import NotionTaskStore
-from maintenance_manager.ui.views.contractors import TRADES, trade_choices
 from maintenance_manager.ui.views.history import completions_for_task, history_row_label
 from maintenance_manager.ui.views.task_form import AREAS, with_current
 from tests.fake_store import FakeTaskStore
@@ -153,3 +153,69 @@ def test_contractor_with_new_trade_keeps_it_on_save(fake_store: FakeTaskStore) -
     assert at.selectbox(key="ctr_trade_c1").value == "Pest"
     at.button(key="ctr_save_c1").click().run(timeout=120)
     assert fake_store.contractors[0].trade == "Pest"
+
+
+def test_task_trade_round_trips_through_notion_mapper_and_props() -> None:
+    from maintenance_manager.integrations.notion.mappers import page_to_template
+    from maintenance_manager.models import Template
+    from maintenance_manager.store.notion import _task_props
+
+    page = {
+        "id": "t1",
+        "properties": {
+            "Task": {"type": "title", "title": [{"plain_text": "Fix outlet"}]},
+            "Trade": {"type": "select", "select": {"name": "Electrician"}},
+        },
+    }
+    assert page_to_template(page).trade == "Electrician"
+    base = Template(task_id="t1", name="Fix outlet", due_month=1, area="Electrical")
+    assert _task_props(replace(base, trade="Electrician"))["Trade"] == {
+        "select": {"name": "Electrician"}
+    }
+    assert _task_props(base)["Trade"] == {"select": None}, "empty trade clears the column"
+
+
+def test_todo_groups_by_task_trade_without_a_contractor() -> None:
+    from maintenance_manager.domain.todo import group_todo_list
+    from maintenance_manager.models import BoardTask, Contractor, Template, Urgency
+
+    def row(name: str, **kw: object) -> BoardTask:
+        t = Template(task_id=name, name=name, due_month=1, area="Other", cadence="once", **kw)
+        return BoardTask(t, "once", Urgency.NORMAL, None, "")
+
+    rows = [
+        row("a", trade="Electrician"),
+        row("b", contractor_id="c1"),
+        row("c"),
+        row("d", trade="Plumber", contractor_id="c1"),
+    ]
+    groups = dict(group_todo_list(rows, [Contractor("c1", "Bug Busters", "Pest")]))
+    assert {k: [r.template.name for r in v] for k, v in groups.items()} == {
+        "Electrician": ["a"],
+        "Pest": ["b"],
+        "Plumber": ["d"],
+        "DIY": ["c"],
+    }
+
+
+def test_todo_quick_add_can_assign_a_trade_without_a_contractor(fake_store: FakeTaskStore) -> None:
+    at = apptest_start_app(timeout=120)
+    next(b for b in at.button if "To-do list" in (b.label or "")).click().run(timeout=120)
+    at.text_input(key="todo_new_name").input("Rewire garage")
+    next(s for s in at.selectbox if s.label == "Who").select("Any electrician (no contractor yet)")
+    next(b for b in at.button if b.label == "Add to list").click().run(timeout=120)
+    apptest_assert_no_exception(at, context="quick add trade")
+    new = next(t for t in fake_store.templates if t.name == "Rewire garage")
+    assert (new.trade, new.contractor_id) == ("Electrician", None)
+    assert any("Electrician" in (s.value or "") for s in at.subheader)
+
+
+def test_task_form_saves_trade(fake_store: FakeTaskStore) -> None:
+    at = apptest_start_app(timeout=120)
+    next(b for b in at.button if b.label == "Details").click().run(timeout=120)
+    next(t for t in at.toggle if t.label == "Edit mode").set_value(True).run(timeout=120)
+    tid = at.session_state.drawer_task[0]
+    at.selectbox(key=f"task_{tid}_trade").select("HVAC").run(timeout=120)
+    at.button(key=f"task_{tid}_save").click().run(timeout=120)
+    apptest_assert_no_exception(at, context="trade save")
+    assert next(t for t in fake_store.templates if t.task_id == tid).trade == "HVAC"

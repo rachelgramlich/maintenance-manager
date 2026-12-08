@@ -17,10 +17,13 @@ DIY_GROUP = "DIY"
 
 
 def todo_group_label(template: Template, contractors: dict[str, Contractor]) -> str:
-    """Who the item is for: the linked contractor's trade (e.g. Electrician), else DIY.
+    """Who the item is for: its Trade, else the linked contractor's trade, else DIY.
 
-    Contractors with no specific trade ("Other"/"General"/blank) group under their own name.
+    A task's own Trade works with no contractor yet. Contractors with no specific trade
+    ("Other"/"General"/blank) group under their own name.
     """
+    if template.trade:
+        return template.trade
     contractor = contractors.get(template.contractor_id or "")
     if contractor is None:
         return DIY_GROUP
