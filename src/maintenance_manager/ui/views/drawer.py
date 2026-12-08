@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import html
+from collections.abc import Callable
 
 import streamlit as st
 
@@ -8,6 +9,7 @@ from maintenance_manager.domain.display import display_task_name
 from maintenance_manager.domain.schedule import period_full_month_year_label
 from maintenance_manager.models import BoardTask, Template, Urgency
 from maintenance_manager.store.base import TaskStore
+from maintenance_manager.ui.views.history import render_completion_history
 from maintenance_manager.ui.views.task_form import render_task_form
 
 
@@ -79,7 +81,13 @@ def _empty_value() -> None:
     st.markdown('<p class="mw-drawer-empty">—</p>', unsafe_allow_html=True)
 
 
-def render_drawer(row: BoardTask, store: TaskStore, *, editing: bool) -> Template | None:
+def render_drawer(
+    row: BoardTask,
+    store: TaskStore,
+    *,
+    editing: bool,
+    on_change: Callable[[], None] = lambda: None,
+) -> Template | None:
     """Render the details drawer. Returns the saved template when an edit was saved."""
     t = row.template
     title = html.escape(display_task_name(t.name))
@@ -111,7 +119,7 @@ def render_drawer(row: BoardTask, store: TaskStore, *, editing: bool) -> Templat
     contractor = store.get_contractor(t.contractor_id) if t.contractor_id else None
     _section_title("Contractor")
     if contractor:
-        st.write(f"**{contractor.name}** · {contractor.trade or '—'}")
+        st.write(f"**{contractor.name}** · {contractor.area or '—'}")
         if contractor.phone:
             st.markdown(f"Phone: [{contractor.phone}](tel:{contractor.phone})")
         else:
@@ -120,6 +128,8 @@ def render_drawer(row: BoardTask, store: TaskStore, *, editing: bool) -> Templat
             st.markdown(f"Email: [{contractor.email}](mailto:{contractor.email})")
         else:
             st.caption("Email: —")
+    elif t.diy:
+        st.write("**DIY**")
     else:
         _empty_value()
 
@@ -135,5 +145,7 @@ def render_drawer(row: BoardTask, store: TaskStore, *, editing: bool) -> Templat
         )
     else:
         _empty_value()
-    st.caption("Completion history is read-only here.")
+
+    _section_title("Completion history")
+    render_completion_history(store, t, on_change)
     return None

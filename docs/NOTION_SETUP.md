@@ -21,6 +21,10 @@ Relations:
 - **Tasks** ↔ **Contractors** (`Contractor` / `Tasks`)
 - **Completions** ↔ **Tasks** (`Task` / `Completions`)
 
+## Area
+
+`[MM] Tasks` → **Area** and `[MM] Contractors` → **Area** are the same select with the same nine options (HVAC, Plumbing, Exterior, Laundry, Appliances, Safety, Pest, Electrical, Other). One field: it categorises a task and says what kind of work a contractor does.
+
 ## Cadence options
 
 `[MM] Tasks` → **Cadence** select: `Annual`, `Monthly`, `One-time`. `One-time` rows are to-do list items (not on the monthly board); their completion rows use **Period** `once`. The API adds the `One-time` option the first time the app saves such a task, as long as the integration can edit the database; you can also add it by hand.
@@ -41,3 +45,6 @@ For safe migration dry-runs, duplicate the three databases into a `[MW CI]` page
 ## Legacy
 
 Do not import new work into **`__Deprecated_Home maintenance tasks`** (`collection://d7cb0608-b694-4103-b3ce-65af4fc82d3c`). Use **`[MW] Tasks`** after xlsx migration.
+## DIY
+
+`[MM] Tasks` → **DIY** checkbox: you do this task yourself. Pick **DIY** in the Contractor picker in the app; it is cleared when a contractor is linked.

@@ -6,12 +6,11 @@ from zoneinfo import ZoneInfo
 import streamlit as st
 
 from maintenance_manager.config import get_settings
+from maintenance_manager.domain.areas import area_choices
 from maintenance_manager.domain.display import display_task_name
 from maintenance_manager.domain.schedule import board_period_for_task
 from maintenance_manager.models import Contractor, Template
 from maintenance_manager.store.base import TaskStore
-
-TRADES = ["Plumber", "HVAC", "Electrician", "General", "Duct cleaning", "Other"]
 
 
 def render_contractors_admin(store: TaskStore) -> None:
@@ -31,7 +30,7 @@ def render_contractors_admin(store: TaskStore) -> None:
         for c in contractors:
             n = task_counts.get(c.contractor_id, 0)
             status = "active" if c.active else "inactive"
-            st.markdown(f"**{c.name}** · {c.trade} · {status} · used by **{n}** tasks")
+            st.markdown(f"**{c.name}** · {c.area} · {status} · used by **{n}** tasks")
             cols = st.columns(3)
             if c.phone:
                 cols[0].markdown(f"[{c.phone}](tel:{c.phone})")
@@ -76,12 +75,9 @@ def render_contractors_admin(store: TaskStore) -> None:
 def _contractor_form(store: TaskStore, existing: Contractor | None) -> None:
     prefix = existing.contractor_id if existing else "new"
     name = st.text_input("Name", value=existing.name if existing else "", key=f"ctr_name_{prefix}")
-    trade_choices = TRADES
-    if existing and existing.trade in trade_choices:
-        trade_idx = trade_choices.index(existing.trade)
-    else:
-        trade_idx = 0
-    trade = st.selectbox("Trade", trade_choices, index=trade_idx, key=f"ctr_trade_{prefix}")
+    choices = area_choices(existing.area if existing else "")
+    area_idx = choices.index(existing.area) if existing and existing.area in choices else 0
+    area = st.selectbox("Area", choices, index=area_idx, key=f"ctr_area_{prefix}")
     phone = st.text_input(
         "Phone", value=existing.phone if existing else "", key=f"ctr_phone_{prefix}"
     )
@@ -110,7 +106,7 @@ def _contractor_form(store: TaskStore, existing: Contractor | None) -> None:
                 Contractor(
                     contractor_id=existing.contractor_id if existing else "",
                     name=name.strip(),
-                    trade=trade,
+                    area=area,
                     phone=phone,
                     email=email,
                     website=website,

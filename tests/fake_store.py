@@ -109,8 +109,26 @@ class FakeTaskStore(TaskStore):
         self.completions = [c for c in self.completions if c is not existing] + [row]
         return row
 
+    def list_templates_all(self) -> list[Template]:
+        return list(self.templates)
+
+    def delete_completion(self, task_id: str, period: str) -> bool:
+        before = len(self.completions)
+        self.completions = [
+            c for c in self.completions if not (c.task_id == task_id and c.period == period)
+        ]
+        return len(self.completions) < before
+
     def list_contractors(self, *, active_only: bool = True) -> list[Contractor]:
         return [c for c in self.contractors if c.active or not active_only]
+
+    def upsert_contractor(self, contractor: Contractor) -> Contractor:
+        if not contractor.contractor_id:
+            contractor = replace(contractor, contractor_id=uuid.uuid4().hex[:12])
+        self.contractors = [
+            c for c in self.contractors if c.contractor_id != contractor.contractor_id
+        ] + [contractor]
+        return contractor
 
     def update_task(self, template: Template) -> Template:
         for i, t in enumerate(self.templates):

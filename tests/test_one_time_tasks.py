@@ -10,10 +10,10 @@ import pytest
 from maintenance_manager.config import Settings, get_settings
 from maintenance_manager.domain.board import build_month_board
 from maintenance_manager.domain.schedule import completion_page_title, task_applies_to_board
-from maintenance_manager.domain.todo import DIY_GROUP, build_todo_list, group_todo_list
+from maintenance_manager.domain.todo import build_todo_list
 from maintenance_manager.integrations.notion import client as nc
 from maintenance_manager.integrations.notion.mappers import page_to_template
-from maintenance_manager.models import ONE_TIME_PERIOD, Completion, Contractor, Template, Urgency
+from maintenance_manager.models import ONE_TIME_PERIOD, Completion, Template, Urgency
 from maintenance_manager.store.notion import NotionTaskStore
 from maintenance_manager.ui.views.task_form import finalize_new_task
 
@@ -69,25 +69,6 @@ def test_todo_list_ignores_recurring_and_inactive_tasks() -> None:
         task_id="i", name="Old", due_month=1, area="Other", cadence="once", active=False
     )
     assert build_todo_list([recurring, inactive], []) == []
-
-
-def test_todo_groups_by_contractor_trade_with_diy_last() -> None:
-    contractors = [
-        Contractor(contractor_id="e1", name="Sparks Co", trade="Electrician"),
-        Contractor(contractor_id="p1", name="Joe", trade="Plumber"),
-        Contractor(contractor_id="g1", name="Handy Hank", trade="General"),
-    ]
-    rows = build_todo_list(
-        [
-            _once("diy"),
-            _once("e", contractor_id="e1"),
-            _once("p", contractor_id="p1"),
-            _once("g", contractor_id="g1"),
-        ],
-        [],
-    )
-    groups = group_todo_list(rows, contractors)
-    assert [g for g, _ in groups] == ["Electrician", "Handy Hank", "Plumber", DIY_GROUP]
 
 
 def test_notion_cadence_one_time_round_trips() -> None:

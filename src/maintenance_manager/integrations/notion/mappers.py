@@ -49,6 +49,7 @@ def page_to_template(page: dict[str, Any]) -> Template:
         season=nc.select_name(props.get("Season")),
         instructions=nc.plain_text(props.get("Instructions")),
         contractor_id=rel[0] if rel else None,
+        diy=nc.checkbox_value(props.get("DIY")),
         stable_key=nc.plain_text(props.get("Stable key")),
         notion_url=str(page.get("url") or ""),
     )
@@ -60,7 +61,7 @@ def page_to_contractor(page: dict[str, Any], linked_task_ids: tuple[str, ...] = 
     return Contractor(
         contractor_id=page_id,
         name=nc.plain_text(props.get("Name")),
-        trade=nc.select_name(props.get("Trade")),
+        area=nc.select_name(props.get("Area")),
         phone=nc.plain_text(props.get("Phone")),
         email=nc.plain_text(props.get("Email")),
         website=nc.plain_text(props.get("Website")),

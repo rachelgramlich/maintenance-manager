@@ -32,6 +32,7 @@ def _task_props(template: Template) -> dict[str, Any]:
         "Cadence": nc.select_value(CADENCE_SELECT_LABELS[template.cadence]),
         "Instructions": nc.rich_text_value(template.instructions),
         "Active": nc.checkbox_prop(template.active),
+        "DIY": nc.checkbox_prop(template.diy and not template.contractor_id),
     }
     if template.month_name:
         props["Month"] = nc.select_value(template.month_name)
@@ -137,6 +138,14 @@ class NotionTaskStore(TaskStore):
             )
         return page_to_completion(updated)
 
+    def delete_completion(self, task_id: str, period: str) -> bool:
+        """Move the completion page to Notion's trash (recoverable for 30 days)."""
+        existing = self._completion_index().get((task_id, period))
+        if not existing:
+            return False
+        self._client.pages.update(page_id=str(existing["id"]), in_trash=True)
+        return True
+
     def update_task(self, template: Template) -> Template:
         updated = self._client.pages.update(
             page_id=template.task_id,
@@ -159,7 +168,7 @@ class NotionTaskStore(TaskStore):
     def upsert_contractor(self, contractor: Contractor) -> Contractor:
         props: dict[str, Any] = {
             "Name": nc.title_value(contractor.name),
-            "Trade": nc.select_value(contractor.trade),
+            "Area": nc.select_value(contractor.area),
             # Real [MM] Contractors schema: Phone is phone_number, Email is email.
             "Phone": nc.phone_number_value(contractor.phone),
             "Email": nc.email_value(contractor.email),

@@ -135,7 +135,7 @@ def test_todo_list_quick_add_and_mark_done() -> None:
     apptest_assert_no_exception(at, context="to-do page")
     blob = " ".join(m.value or "" for m in at.markdown)
     assert "Replace hallway light switch" in blob
-    assert any("DIY" in (s.value or "") for s in at.subheader)
+    assert any("Electrical" in (s.value or "") for s in at.subheader)
 
     at.text_input(key="todo_new_name").input("Fix dripping kitchen faucet")
     next(b for b in at.button if b.label == "Add to list").click().run(timeout=120)

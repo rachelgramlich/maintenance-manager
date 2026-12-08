@@ -6,22 +6,12 @@ from dataclasses import replace
 
 import streamlit as st
 
+from maintenance_manager.domain.areas import AREAS
 from maintenance_manager.domain.schedule import MONTH_LABELS
 from maintenance_manager.migration.keys import stable_key
 from maintenance_manager.models import Template
 from maintenance_manager.store.base import TaskStore
 
-AREAS = [
-    "HVAC",
-    "Plumbing",
-    "Exterior",
-    "Laundry",
-    "Appliances",
-    "Safety",
-    "Pest",
-    "Electrical",
-    "Other",
-]
 PRIORITIES = ["High", "Medium", "Low"]
 TYPES = ["Replace", "Service", "Clean", "Inspect/Test", ""]
 EFFORTS = ["XS", "S", "M", ""]
@@ -34,10 +24,16 @@ CADENCE_LABELS = {
     "once": "One-time (to-do list)",
 }
 NO_CONTRACTOR = "— none —"
+DIY_OPTION = "DIY"
 
 
 def _index(options: list[str], value: str, fallback: int) -> int:
     return options.index(value) if value in options else fallback
+
+
+def with_current(options: list[str], value: str) -> list[str]:
+    """Options plus a value added in Notion, so saving the form never silently drops it."""
+    return options if not value or value in options else [*options, value]
 
 
 def finalize_new_task(template: Template) -> Template:
@@ -75,8 +71,9 @@ def render_task_form(
         help="How to do the task. Paste URLs here if you need reference links.",
         key=f"{prefix}_instructions",
     )
+    areas = with_current(AREAS, t.area)
     area = st.selectbox(
-        "Area", AREAS, index=_index(AREAS, t.area, len(AREAS) - 1), key=f"{prefix}_area"
+        "Area", areas, index=_index(areas, t.area, len(AREAS) - 1), key=f"{prefix}_area"
     )
     priority = st.selectbox(
         "Priority",
@@ -84,17 +81,20 @@ def render_task_form(
         index=_index(PRIORITIES, t.priority, 1),
         key=f"{prefix}_priority",
     )
+    types = with_current(TYPES, t.task_type)
     task_type = st.selectbox(
-        "Type", TYPES, index=_index(TYPES, t.task_type, len(TYPES) - 1), key=f"{prefix}_type"
+        "Type", types, index=_index(types, t.task_type, len(TYPES) - 1), key=f"{prefix}_type"
     )
+    efforts = with_current(EFFORTS, t.effort)
     effort = st.selectbox(
         "Effort",
-        EFFORTS,
-        index=_index(EFFORTS, t.effort, len(EFFORTS) - 1),
+        efforts,
+        index=_index(efforts, t.effort, len(EFFORTS) - 1),
         key=f"{prefix}_effort",
     )
+    seasons = with_current(SEASONS, t.season)
     season = st.selectbox(
-        "Season", SEASONS, index=_index(SEASONS, t.season, 0), key=f"{prefix}_season"
+        "Season", seasons, index=_index(seasons, t.season, 0), key=f"{prefix}_season"
     )
     cadence = st.selectbox(
         "Cadence",
@@ -124,12 +124,16 @@ def render_task_form(
         )
     active = st.toggle("Active", value=t.active, key=f"{prefix}_active")
 
-    contractors = store.list_contractors()
-    ctr_names = [NO_CONTRACTOR] + [c.name for c in contractors]
-    ctr_ids: list[str | None] = [None] + [c.contractor_id for c in contractors]
-    sel = ctr_ids.index(t.contractor_id) if t.contractor_id in ctr_ids else 0
+    # Contractors in this task's area come first.
+    contractors = sorted(store.list_contractors(), key=lambda c: c.area != area)
+    ctr_names = [NO_CONTRACTOR, DIY_OPTION] + [c.name for c in contractors]
+    ctr_ids: list[str | None] = [None, None] + [c.contractor_id for c in contractors]
+    sel = 1 if t.diy and not t.contractor_id else 0
+    if t.contractor_id in ctr_ids:
+        sel = ctr_ids.index(t.contractor_id)
     ctr_pick = st.selectbox("Contractor", ctr_names, index=sel, key=f"{prefix}_contractor")
     ctr_id = ctr_ids[ctr_names.index(ctr_pick)]
+    is_diy = ctr_pick == DIY_OPTION
 
     label = "Save task" if existing else "Add task"
     if not st.button(label, type="primary", key=f"{prefix}_save"):
@@ -151,6 +155,7 @@ def render_task_form(
         season=season,
         instructions=instructions,
         contractor_id=ctr_id,
+        diy=is_diy,
         cadence=cadence,  # type: ignore[arg-type]
     )
     try:

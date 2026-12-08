@@ -36,6 +36,14 @@ class TaskStore(ABC):
     ) -> Completion:
         return self.upsert_completion(task_id, period, status, completed_on, notes)
 
+    def delete_completion(self, task_id: str, period: str) -> bool:
+        """Remove the completion for ``task_id``/``period`` (reopens it). True if one existed."""
+        raise NotImplementedError
+
+    def list_templates_all(self) -> list[Template]:
+        """Every task template, including inactive ones."""
+        return self.list_templates()
+
     def list_contractors(self, *, active_only: bool = True) -> list[Contractor]:
         return []
 

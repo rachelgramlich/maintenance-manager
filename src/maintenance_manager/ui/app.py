@@ -24,6 +24,7 @@ from maintenance_manager.ui.session_log import (
 from maintenance_manager.ui.styles import inject_app_styles
 from maintenance_manager.ui.views.contractors import render_contractors_admin
 from maintenance_manager.ui.views.drawer import render_drawer
+from maintenance_manager.ui.views.history import render_inactive_tasks
 from maintenance_manager.ui.views.settings import render_settings_page
 from maintenance_manager.ui.views.task_form import render_task_form
 from maintenance_manager.ui.views.todo import render_todo_page
@@ -120,6 +121,8 @@ def _render_add_task_page() -> None:
     created = render_task_form(get_store(), None, default_month=today_in_tz().month)
     if created:
         _show_task_on_board(created)
+    st.divider()
+    render_inactive_tasks(get_store(), load_board.clear)
 
 
 def _show_task_on_board(template: Template) -> None:
@@ -440,6 +443,22 @@ def main() -> None:
                     f'<div class="mw-task-card {urgency_class(row.urgency)}">{closed_html}</div>',
                     unsafe_allow_html=True,
                 )
+                det_col, reopen_col, _ = st.columns([1, 1, 3])
+                if det_col.button("Details", key=f"det_{t.task_id}_{row.period}"):
+                    st.session_state.drawer_task = (t.task_id, row.period)
+                    st.session_state.drawer_edit = False
+                    st.rerun()
+                if reopen_col.button(
+                    "Reopen",
+                    key=f"reopen_{t.task_id}_{row.period}",
+                    help="Undo Done / Won't do for this month",
+                ):
+                    try:
+                        store.delete_completion(t.task_id, row.period)
+                        load_board.clear()
+                        st.rerun()
+                    except Exception as err:
+                        st.warning(str(err))
                 continue
 
             # Keyed so the card CSS can target it (white card on the tinted page, as in Gift).
@@ -549,7 +568,7 @@ def main() -> None:
             if match:
                 edit = st.toggle("Edit mode", value=st.session_state.drawer_edit)
                 st.session_state.drawer_edit = edit
-                saved = render_drawer(match, get_store(), editing=edit)
+                saved = render_drawer(match, get_store(), editing=edit, on_change=load_board.clear)
                 if saved:
                     _show_task_on_board(saved)
             else:

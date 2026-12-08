@@ -1,4 +1,4 @@
-"""To-do list page: one-time tasks (electrician, plumber, DIY, ...) grouped by who does them."""
+"""To-do list page: one-time tasks grouped by Area."""
 
 from __future__ import annotations
 
@@ -19,22 +19,26 @@ from maintenance_manager.ui.views.task_form import (
     render_task_form,
 )
 
-DIY_OPTION = "DIY (no contractor)"
+NO_CONTRACTOR_OPTION = "No contractor yet"
+DIY_OPTION = "DIY"
 
 
 def _quick_add(store: TaskStore, on_change: Callable[[], None]) -> None:
     contractors = store.list_contractors()
-    who_labels = [DIY_OPTION] + [
-        f"{c.name} · {c.trade}" if c.trade else c.name for c in contractors
-    ]
-    who_ids: list[str | None] = [None] + [c.contractor_id for c in contractors]
+    who: list[tuple[str | None, str]] = [(None, NO_CONTRACTOR_OPTION), (None, DIY_OPTION)]
+    who += [(c.contractor_id, f"{c.name} · {c.area}" if c.area else c.name) for c in contractors]
+    who_labels = [label for _c, label in who]
     with st.form("todo_quick_add", clear_on_submit=True, border=True):
         name = st.text_input(
             "New to-do", placeholder="e.g. Replace hallway light switch", key="todo_new_name"
         )
         c1, c2, c3 = st.columns(3)
-        who = c1.selectbox("Who", who_labels, help="Add an electrician etc. under Contractors.")
-        area = c2.selectbox("Area", AREAS, index=len(AREAS) - 1)
+        area = c1.selectbox("Area", AREAS, index=len(AREAS) - 1)
+        who_label = c2.selectbox(
+            "Contractor",
+            who_labels,
+            help="Optional. Add the contractor later if you don't have one.",
+        )
         priority = c3.selectbox("Priority", PRIORITIES, index=1)
         notes = st.text_input("Details (optional)", placeholder="Which room, parts, links…")
         submitted = st.form_submit_button("Add to list", type="primary")
@@ -51,7 +55,8 @@ def _quick_add(store: TaskStore, on_change: Callable[[], None]) -> None:
         cadence="once",
         priority=priority,  # type: ignore[arg-type]
         instructions=notes,
-        contractor_id=who_ids[who_labels.index(who)],
+        contractor_id=who[who_labels.index(who_label)][0],
+        diy=who_label == DIY_OPTION,
     )
     try:
         store.create_task(finalize_new_task(draft))
@@ -81,11 +86,16 @@ def _set_status(
 
 
 def _render_item(
-    store: TaskStore, row: BoardTask, today: date, on_change: Callable[[], None]
+    store: TaskStore,
+    row: BoardTask,
+    today: date,
+    on_change: Callable[[], None],
+    contractor_names: dict[str, str],
 ) -> None:
     t = row.template
     title = html.escape(display_task_name(t.name))
-    meta = html.escape(f"{t.area} · {t.priority}")
+    who = contractor_names.get(t.contractor_id or "", "DIY" if t.diy else "No contractor yet")
+    meta = html.escape(f"{who} · {t.priority}")
     key = f"todo_{t.task_id}"
     if row.urgency in (Urgency.DONE, Urgency.WONT_DO):
         label = "Done" if row.urgency == Urgency.DONE else "Won't do"
@@ -142,7 +152,7 @@ def _render_item(
 def render_todo_page(store: TaskStore, today: date, on_change: Callable[[], None]) -> None:
     st.header("To-Do List")
     st.caption(
-        "One-time jobs that don't repeat: things for the electrician, the plumber, or DIY. "
+        "One-time jobs that don't repeat: grouped by Area, with a contractor if you have one. "
         "Done items drop off the list."
     )
     _quick_add(store, on_change)
@@ -160,8 +170,9 @@ def render_todo_page(store: TaskStore, today: date, on_change: Callable[[], None
     if not rows:
         st.success("Nothing on the list. Add a to-do above.")
         return
-    for group, items in group_todo_list(rows, contractors):
+    contractor_names = {c.contractor_id: c.name for c in contractors}
+    for group, items in group_todo_list(rows):
         open_n = sum(1 for r in items if r.urgency not in (Urgency.DONE, Urgency.WONT_DO))
         st.subheader(f"{group} ({open_n})")
         for row in items:
-            _render_item(store, row, today, on_change)
+            _render_item(store, row, today, on_change, contractor_names)

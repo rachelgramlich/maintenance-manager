@@ -37,6 +37,7 @@ class Template:
     season: str = ""
     instructions: str = ""
     contractor_id: str | None = None
+    diy: bool = False  # you do it yourself; no contractor
     stable_key: str = ""
     notion_url: str = ""
 
@@ -54,7 +55,7 @@ class Template:
 class Contractor:
     contractor_id: str
     name: str
-    trade: str
+    area: str
     phone: str = ""
     email: str = ""
     website: str = ""
