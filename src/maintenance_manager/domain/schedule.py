@@ -90,8 +90,8 @@ def task_applies_to_board(
 ) -> bool:
     if not template.active or template.cadence == "once":
         return False
-    if template.cadence == "monthly":
-        return True
+    if template.month_interval is not None:
+        return template.due_in_month(month)
     if template.due_month == month:
         return True
     if template.due_month < month:
@@ -103,7 +103,7 @@ def task_applies_to_board(
 def board_period_for_task(template: Template, year: int, month: int) -> str:
     if template.cadence == "once":
         return template.period_key(year)
-    if template.cadence == "monthly":
+    if template.month_interval is not None:
         return template.period_key(year, board_month=month)
     return template.period_key(year)
 
@@ -115,7 +115,7 @@ def is_overdue(
     _today: date,
     completions: list[Completion],
 ) -> bool:
-    if template.cadence in ("monthly", "once"):
+    if template.month_interval is not None or template.cadence == "once":
         return False
     period = template.period_key(year)
     row = completion_for_period(completions, template.task_id, period)

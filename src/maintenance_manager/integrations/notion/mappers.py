@@ -7,11 +7,18 @@ from maintenance_manager.domain.schedule import MONTH_NAMES
 from maintenance_manager.integrations.notion import client as nc
 from maintenance_manager.models import Completion, Contractor, Template
 
-CADENCE_SELECT_LABELS = {"annual": "Annual", "monthly": "Monthly", "once": "One-time"}
+CADENCE_SELECT_LABELS = {
+    "annual": "Annual",
+    "monthly": "Monthly",
+    "bimonthly": "Every 2 months",
+    "once": "One-time",
+}
 
 
 def cadence_from_select(label: str) -> str:
-    low = label.lower()
+    low = label.lower().strip()
+    if low.startswith(("every 2", "bi-month", "bimonth")):
+        return "bimonthly"
     if low.startswith("month"):
         return "monthly"
     if low.startswith(("one", "once")):

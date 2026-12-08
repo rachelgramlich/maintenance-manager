@@ -6,7 +6,7 @@ from collections.abc import Callable
 import streamlit as st
 
 from maintenance_manager.domain.display import display_task_name
-from maintenance_manager.domain.schedule import period_full_month_year_label
+from maintenance_manager.domain.schedule import MONTH_LABELS, period_full_month_year_label
 from maintenance_manager.models import BoardTask, Template, Urgency
 from maintenance_manager.store.base import TaskStore
 from maintenance_manager.ui.views.history import render_completion_history
@@ -23,9 +23,13 @@ def task_context_fields(template: Template, period: str) -> list[tuple[str, str]
         ("Season", template.season or "—"),
     ]
     if template.cadence != "once":
-        fields.append(("Month slot", template.month_name or str(template.due_month)))
+        if template.cadence != "bimonthly":
+            fields.append(("Month slot", template.month_name or str(template.due_month)))
         fields.append(("Period", period))
     cadence_label = {"monthly": "Monthly", "once": "One-time"}.get(template.cadence, "Annual")
+    if template.cadence == "bimonthly":
+        start = MONTH_LABELS.get(template.due_month, str(template.due_month))
+        cadence_label = f"Every 2 months (starts {start})"
     fields.append(("Cadence", cadence_label))
     return fields
 

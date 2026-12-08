@@ -17,10 +17,11 @@ TYPES = ["Replace", "Service", "Clean", "Inspect/Test", ""]
 EFFORTS = ["XS", "S", "M", ""]
 SEASONS = ["", "Winter", "Spring", "Summer", "Fall"]
 MONTH_LABEL_OPTIONS = [""] + [MONTH_LABELS[m] for m in range(1, 13)]
-CADENCES = ["annual", "monthly", "once"]
+CADENCES = ["annual", "monthly", "bimonthly", "once"]
 CADENCE_LABELS = {
     "annual": "Annual (once a year)",
     "monthly": "Monthly (every month)",
+    "bimonthly": "Every 2 months",
     "once": "One-time (to-do list)",
 }
 NO_CONTRACTOR = "— none —"
@@ -36,12 +37,21 @@ def with_current(options: list[str], value: str) -> list[str]:
     return options if not value or value in options else [*options, value]
 
 
+def bimonthly_months_label(start_month: int) -> list[str]:
+    """Month names an every-2-months task falls in, starting from ``start_month``."""
+    return [MONTH_LABELS[(start_month - 1 + i) % 12 + 1] for i in range(0, 12, 2)]
+
+
 def finalize_new_task(template: Template) -> Template:
     """Fill derived fields for a brand-new task (month label, stable key)."""
     month_name = template.month_name
     if template.cadence == "annual" and not month_name:
         month_name = MONTH_LABELS[template.due_month]
-    month_token = {"monthly": "monthly", "once": "once"}.get(template.cadence, month_name)
+    month_token = {
+        "monthly": "monthly",
+        "once": "once",
+        "bimonthly": f"every 2 months from {MONTH_LABELS[template.due_month]}",
+    }.get(template.cadence, month_name)
     key = stable_key(template.name, template.area, month_token)
     return replace(template, month_name=month_name, stable_key=key)
 
@@ -107,15 +117,23 @@ def render_task_form(
     due_month = t.due_month
     month_name = t.month_name
     if cadence != "once":
+        bimonthly = cadence == "bimonthly"
         due_month = st.selectbox(
-            "Due month",
+            "Start month" if bimonthly else "Due month",
             list(range(1, 13)),
             index=max(0, t.due_month - 1),
             format_func=lambda m: MONTH_LABELS[m],
-            help="For annual tasks, the month the task shows on the board.",
+            help=(
+                "The first month the task shows on the board. It then repeats every "
+                "2 months (for example January, March, May…)."
+                if bimonthly
+                else "For annual tasks, the month the task shows on the board."
+            ),
             key=f"{prefix}_due_month",
         )
-    if existing and cadence != "once":
+        if bimonthly:
+            st.caption("Shows on the board in: " + ", ".join(bimonthly_months_label(due_month)))
+    if existing and cadence not in ("once", "bimonthly"):
         month_name = st.selectbox(
             "Month label",
             MONTH_LABEL_OPTIONS,
