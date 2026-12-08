@@ -8,28 +8,16 @@ from maintenance_manager.models import (
     ONE_TIME_PERIOD,
     BoardTask,
     Completion,
-    Contractor,
     Template,
     Urgency,
 )
 
-DIY_GROUP = "DIY"
+OTHER_GROUP = "Other"
 
 
-def todo_group_label(template: Template, contractors: dict[str, Contractor]) -> str:
-    """Who the item is for: its Trade, else the linked contractor's trade, else DIY.
-
-    A task's own Trade works with no contractor yet. Contractors with no specific trade
-    ("Other"/"General"/blank) group under their own name.
-    """
-    if template.trade:
-        return template.trade
-    contractor = contractors.get(template.contractor_id or "")
-    if contractor is None:
-        return DIY_GROUP
-    if contractor.trade and contractor.trade not in ("Other", "General"):
-        return contractor.trade
-    return contractor.name or DIY_GROUP
+def todo_group_label(template: Template) -> str:
+    """The item's Area (shared with contractors); blank groups under Other."""
+    return template.area or OTHER_GROUP
 
 
 def build_todo_list(
@@ -73,12 +61,9 @@ def build_todo_list(
     return rows
 
 
-def group_todo_list(
-    rows: list[BoardTask], contractors: list[Contractor]
-) -> list[tuple[str, list[BoardTask]]]:
-    """Group rows by who does them; trade groups A→Z, DIY last."""
-    by_id = {c.contractor_id: c for c in contractors}
+def group_todo_list(rows: list[BoardTask]) -> list[tuple[str, list[BoardTask]]]:
+    """Group rows by Area, A→Z with Other last."""
     groups: dict[str, list[BoardTask]] = {}
     for row in rows:
-        groups.setdefault(todo_group_label(row.template, by_id), []).append(row)
-    return sorted(groups.items(), key=lambda kv: (kv[0] == DIY_GROUP, kv[0].lower()))
+        groups.setdefault(todo_group_label(row.template), []).append(row)
+    return sorted(groups.items(), key=lambda kv: (kv[0] == OTHER_GROUP, kv[0].lower()))

@@ -31,7 +31,6 @@ def _task_props(template: Template) -> dict[str, Any]:
         "Priority": nc.select_value(template.priority),
         "Cadence": nc.select_value(CADENCE_SELECT_LABELS[template.cadence]),
         "Instructions": nc.rich_text_value(template.instructions),
-        "Trade": nc.select_value(template.trade),
         "Active": nc.checkbox_prop(template.active),
     }
     if template.month_name:
@@ -168,7 +167,7 @@ class NotionTaskStore(TaskStore):
     def upsert_contractor(self, contractor: Contractor) -> Contractor:
         props: dict[str, Any] = {
             "Name": nc.title_value(contractor.name),
-            "Trade": nc.select_value(contractor.trade),
+            "Area": nc.select_value(contractor.area),
             # Real [MM] Contractors schema: Phone is phone_number, Email is email.
             "Phone": nc.phone_number_value(contractor.phone),
             "Email": nc.email_value(contractor.email),

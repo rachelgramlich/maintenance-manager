@@ -121,7 +121,7 @@ One row per **scheduled appearance** (matches your xlsx: e.g. “Replace HVAC fi
 | Property | Type | Required | Notes |
 |----------|------|----------|--------|
 | **Name** | title | yes | Company or contact |
-| **Trade** | select | yes | Plumber, HVAC, Duct cleaning, … |
+| **Area** | select | yes | Plumbing, HVAC, Electrical, … (same options as Tasks) |
 | **Phone** | phone_number | no | `tel:` in UI |
 | **Email** | email | no | `mailto:` in UI |
 | **Website** | url | no | |
@@ -164,7 +164,7 @@ erDiagram
   }
   Contractors {
     string Name
-    string Trade
+    string Area
     string Phone
     string Email
   }
@@ -228,7 +228,7 @@ Month boundaries use `TIMEZONE` (default `America/New_York`).
 
 ### 4.7 Manage contractors
 
-- Table: trade, name, phone, email, website, **# linked tasks**, edit.
+- Table: area, name, phone, email, website, **# linked tasks**, edit.
 - **Edit contractor** modal: **Used by N tasks** (relation rollup + links to tasks).
 - CRUD writes **Contractors** DB only (contact fields not copied onto each task).
 

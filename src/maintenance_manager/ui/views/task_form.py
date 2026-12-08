@@ -6,23 +6,12 @@ from dataclasses import replace
 
 import streamlit as st
 
+from maintenance_manager.domain.areas import AREAS
 from maintenance_manager.domain.schedule import MONTH_LABELS
-from maintenance_manager.domain.trades import trade_choices
 from maintenance_manager.migration.keys import stable_key
 from maintenance_manager.models import Template
 from maintenance_manager.store.base import TaskStore
 
-AREAS = [
-    "HVAC",
-    "Plumbing",
-    "Exterior",
-    "Laundry",
-    "Appliances",
-    "Safety",
-    "Pest",
-    "Electrical",
-    "Other",
-]
 PRIORITIES = ["High", "Medium", "Low"]
 TYPES = ["Replace", "Service", "Clean", "Inspect/Test", ""]
 EFFORTS = ["XS", "S", "M", ""]
@@ -134,21 +123,13 @@ def render_task_form(
         )
     active = st.toggle("Active", value=t.active, key=f"{prefix}_active")
 
-    contractors = store.list_contractors()
+    # Contractors in this task's area come first.
+    contractors = sorted(store.list_contractors(), key=lambda c: c.area != area)
     ctr_names = [NO_CONTRACTOR] + [c.name for c in contractors]
     ctr_ids: list[str | None] = [None] + [c.contractor_id for c in contractors]
     sel = ctr_ids.index(t.contractor_id) if t.contractor_id in ctr_ids else 0
     ctr_pick = st.selectbox("Contractor", ctr_names, index=sel, key=f"{prefix}_contractor")
     ctr_id = ctr_ids[ctr_names.index(ctr_pick)]
-    trades = ["", *trade_choices(t.trade)]
-    trade = st.selectbox(
-        "Trade",
-        trades,
-        index=trades.index(t.trade) if t.trade in trades else 0,
-        format_func=lambda x: x or NO_CONTRACTOR,
-        help="Which kind of contractor does this, for when you don't have a specific one yet.",
-        key=f"{prefix}_trade",
-    )
 
     label = "Save task" if existing else "Add task"
     if not st.button(label, type="primary", key=f"{prefix}_save"):
@@ -170,7 +151,6 @@ def render_task_form(
         season=season,
         instructions=instructions,
         contractor_id=ctr_id,
-        trade=trade,
         cadence=cadence,  # type: ignore[arg-type]
     )
     try:

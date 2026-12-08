@@ -21,9 +21,9 @@ Relations:
 - **Tasks** ↔ **Contractors** (`Contractor` / `Tasks`)
 - **Completions** ↔ **Tasks** (`Task` / `Completions`)
 
-## Trade
+## Area
 
-`[MM] Tasks` → **Trade** select (same options as `[MM] Contractors` → Trade): the kind of contractor a task needs, used when no specific contractor is linked yet.
+`[MM] Tasks` → **Area** and `[MM] Contractors` → **Area** are the same select with the same nine options (HVAC, Plumbing, Exterior, Laundry, Appliances, Safety, Pest, Electrical, Other). One field: it categorises a task and says what kind of work a contractor does.
 
 ## Cadence options
 

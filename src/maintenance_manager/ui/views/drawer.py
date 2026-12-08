@@ -118,10 +118,8 @@ def render_drawer(
 
     contractor = store.get_contractor(t.contractor_id) if t.contractor_id else None
     _section_title("Contractor")
-    if t.trade and not contractor:
-        st.write(f"Trade: **{t.trade}** (no contractor assigned yet)")
-    elif contractor:
-        st.write(f"**{contractor.name}** · {contractor.trade or '—'}")
+    if contractor:
+        st.write(f"**{contractor.name}** · {contractor.area or '—'}")
         if contractor.phone:
             st.markdown(f"Phone: [{contractor.phone}](tel:{contractor.phone})")
         else:

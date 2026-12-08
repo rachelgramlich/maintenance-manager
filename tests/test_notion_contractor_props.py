@@ -56,7 +56,7 @@ def test_create_contractor_writes_phone_email_url_types(store: NotionTaskStore) 
         Contractor(
             contractor_id="",
             name="Lyons Plumbing",
-            trade="Plumber",
+            area="Plumbing",
             phone=" 555-123-4567 ",
             email="office@lyons.example",
             website="https://lyons.example",
@@ -75,7 +75,7 @@ def test_create_contractor_writes_phone_email_url_types(store: NotionTaskStore) 
 
 def test_empty_contact_fields_are_sent_as_null(store: NotionTaskStore) -> None:
     store.upsert_contractor(
-        Contractor(contractor_id="ctr-9", name="Placeholder plumber", trade="Plumber")
+        Contractor(contractor_id="ctr-9", name="Placeholder plumber", area="Plumbing")
     )
     props = store._client.pages.update.call_args.kwargs["properties"]
     assert props["Phone"] == {"phone_number": None}
