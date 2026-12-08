@@ -15,7 +15,10 @@
 - **Details drawer:** instructions (URLs inline), contractor (relation); view + **edit** template fields (Edit mode toggle).
 - **Add task:** sidebar page to create a new task template (annual, monthly, or one-time); opens it on the board (or the To-do list) after saving.
 - **To-do list:** sidebar page for one-time jobs (Cadence **One-time**) such as things for the electrician, the plumber, or DIY. Quick-add at the top, grouped by the linked contractor's trade (no contractor → **DIY**), In progress / Won't do / Done per item; done items drop off unless **Show done & won't do** is on. One-time tasks never appear on the monthly board. Completions use period `once`.
-- **Manage contractors:** CRUD + “used by N tasks”; link from drawer.
+- **Manage contractors:** CRUD + “used by N tasks”; link from drawer. Trade offers every option of the Notion select (a trade added later in Notion is kept, not overwritten).
+- **Completion history:** the drawer lists every completion for a task; change status, date or notes, or delete one (moves it to Notion's trash).
+- **Reopen:** with **Show done & won't do** on, closed board cards have **Reopen** (removes that month's completion) and **Details**.
+- **Inactive tasks:** listed under **Add task**; **Reactivate** or edit them without opening Notion.
 - **Source of truth:** **Notion** (three databases).
 - One-time **migration** from Ocala xlsx `Home Maintenance` tab.
 - Streamlit app; develop in Cursor.

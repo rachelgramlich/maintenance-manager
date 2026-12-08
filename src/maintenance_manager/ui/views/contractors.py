@@ -11,7 +11,26 @@ from maintenance_manager.domain.schedule import board_period_for_task
 from maintenance_manager.models import Contractor, Template
 from maintenance_manager.store.base import TaskStore
 
-TRADES = ["Plumber", "HVAC", "Electrician", "General", "Duct cleaning", "Other"]
+# Same options as the [MM] Contractors "Trade" select in Notion.
+TRADES = [
+    "Plumber",
+    "HVAC",
+    "Electrician",
+    "General",
+    "Duct cleaning",
+    "Pest",
+    "Appliances",
+    "Exterior",
+    "Landscaping",
+    "Other",
+]
+
+
+def trade_choices(current: str = "") -> list[str]:
+    """Trade options for the form; keeps a value added in Notion so saving never drops it."""
+    if current and current not in TRADES:
+        return [*TRADES, current]
+    return list(TRADES)
 
 
 def render_contractors_admin(store: TaskStore) -> None:
@@ -76,12 +95,9 @@ def render_contractors_admin(store: TaskStore) -> None:
 def _contractor_form(store: TaskStore, existing: Contractor | None) -> None:
     prefix = existing.contractor_id if existing else "new"
     name = st.text_input("Name", value=existing.name if existing else "", key=f"ctr_name_{prefix}")
-    trade_choices = TRADES
-    if existing and existing.trade in trade_choices:
-        trade_idx = trade_choices.index(existing.trade)
-    else:
-        trade_idx = 0
-    trade = st.selectbox("Trade", trade_choices, index=trade_idx, key=f"ctr_trade_{prefix}")
+    choices = trade_choices(existing.trade if existing else "")
+    trade_idx = choices.index(existing.trade) if existing and existing.trade in choices else 0
+    trade = st.selectbox("Trade", choices, index=trade_idx, key=f"ctr_trade_{prefix}")
     phone = st.text_input(
         "Phone", value=existing.phone if existing else "", key=f"ctr_phone_{prefix}"
     )

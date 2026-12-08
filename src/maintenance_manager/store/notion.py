@@ -137,6 +137,14 @@ class NotionTaskStore(TaskStore):
             )
         return page_to_completion(updated)
 
+    def delete_completion(self, task_id: str, period: str) -> bool:
+        """Move the completion page to Notion's trash (recoverable for 30 days)."""
+        existing = self._completion_index().get((task_id, period))
+        if not existing:
+            return False
+        self._client.pages.update(page_id=str(existing["id"]), in_trash=True)
+        return True
+
     def update_task(self, template: Template) -> Template:
         updated = self._client.pages.update(
             page_id=template.task_id,

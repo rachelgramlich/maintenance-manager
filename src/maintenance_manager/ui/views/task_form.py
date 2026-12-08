@@ -40,6 +40,11 @@ def _index(options: list[str], value: str, fallback: int) -> int:
     return options.index(value) if value in options else fallback
 
 
+def with_current(options: list[str], value: str) -> list[str]:
+    """Options plus a value added in Notion, so saving the form never silently drops it."""
+    return options if not value or value in options else [*options, value]
+
+
 def finalize_new_task(template: Template) -> Template:
     """Fill derived fields for a brand-new task (month label, stable key)."""
     month_name = template.month_name
@@ -75,8 +80,9 @@ def render_task_form(
         help="How to do the task. Paste URLs here if you need reference links.",
         key=f"{prefix}_instructions",
     )
+    areas = with_current(AREAS, t.area)
     area = st.selectbox(
-        "Area", AREAS, index=_index(AREAS, t.area, len(AREAS) - 1), key=f"{prefix}_area"
+        "Area", areas, index=_index(areas, t.area, len(AREAS) - 1), key=f"{prefix}_area"
     )
     priority = st.selectbox(
         "Priority",
@@ -84,17 +90,20 @@ def render_task_form(
         index=_index(PRIORITIES, t.priority, 1),
         key=f"{prefix}_priority",
     )
+    types = with_current(TYPES, t.task_type)
     task_type = st.selectbox(
-        "Type", TYPES, index=_index(TYPES, t.task_type, len(TYPES) - 1), key=f"{prefix}_type"
+        "Type", types, index=_index(types, t.task_type, len(TYPES) - 1), key=f"{prefix}_type"
     )
+    efforts = with_current(EFFORTS, t.effort)
     effort = st.selectbox(
         "Effort",
-        EFFORTS,
-        index=_index(EFFORTS, t.effort, len(EFFORTS) - 1),
+        efforts,
+        index=_index(efforts, t.effort, len(EFFORTS) - 1),
         key=f"{prefix}_effort",
     )
+    seasons = with_current(SEASONS, t.season)
     season = st.selectbox(
-        "Season", SEASONS, index=_index(SEASONS, t.season, 0), key=f"{prefix}_season"
+        "Season", seasons, index=_index(seasons, t.season, 0), key=f"{prefix}_season"
     )
     cadence = st.selectbox(
         "Cadence",
