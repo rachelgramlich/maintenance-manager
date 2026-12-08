@@ -128,6 +128,8 @@ def render_drawer(
             st.markdown(f"Email: [{contractor.email}](mailto:{contractor.email})")
         else:
             st.caption("Email: —")
+    elif t.diy:
+        st.write("**DIY**")
     else:
         _empty_value()
 

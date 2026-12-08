@@ -24,6 +24,7 @@ CADENCE_LABELS = {
     "once": "One-time (to-do list)",
 }
 NO_CONTRACTOR = "— none —"
+DIY_OPTION = "DIY"
 
 
 def _index(options: list[str], value: str, fallback: int) -> int:
@@ -125,11 +126,14 @@ def render_task_form(
 
     # Contractors in this task's area come first.
     contractors = sorted(store.list_contractors(), key=lambda c: c.area != area)
-    ctr_names = [NO_CONTRACTOR] + [c.name for c in contractors]
-    ctr_ids: list[str | None] = [None] + [c.contractor_id for c in contractors]
-    sel = ctr_ids.index(t.contractor_id) if t.contractor_id in ctr_ids else 0
+    ctr_names = [NO_CONTRACTOR, DIY_OPTION] + [c.name for c in contractors]
+    ctr_ids: list[str | None] = [None, None] + [c.contractor_id for c in contractors]
+    sel = 1 if t.diy and not t.contractor_id else 0
+    if t.contractor_id in ctr_ids:
+        sel = ctr_ids.index(t.contractor_id)
     ctr_pick = st.selectbox("Contractor", ctr_names, index=sel, key=f"{prefix}_contractor")
     ctr_id = ctr_ids[ctr_names.index(ctr_pick)]
+    is_diy = ctr_pick == DIY_OPTION
 
     label = "Save task" if existing else "Add task"
     if not st.button(label, type="primary", key=f"{prefix}_save"):
@@ -151,6 +155,7 @@ def render_task_form(
         season=season,
         instructions=instructions,
         contractor_id=ctr_id,
+        diy=is_diy,
         cadence=cadence,  # type: ignore[arg-type]
     )
     try:

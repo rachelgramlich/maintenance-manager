@@ -45,3 +45,6 @@ For safe migration dry-runs, duplicate the three databases into a `[MW CI]` page
 ## Legacy
 
 Do not import new work into **`__Deprecated_Home maintenance tasks`** (`collection://d7cb0608-b694-4103-b3ce-65af4fc82d3c`). Use **`[MW] Tasks`** after xlsx migration.
+## DIY
+
+`[MM] Tasks` → **DIY** checkbox: you do this task yourself. Pick **DIY** in the Contractor picker in the app; it is cleared when a contractor is linked.

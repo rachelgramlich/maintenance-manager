@@ -32,6 +32,7 @@ def _task_props(template: Template) -> dict[str, Any]:
         "Cadence": nc.select_value(CADENCE_SELECT_LABELS[template.cadence]),
         "Instructions": nc.rich_text_value(template.instructions),
         "Active": nc.checkbox_prop(template.active),
+        "DIY": nc.checkbox_prop(template.diy and not template.contractor_id),
     }
     if template.month_name:
         props["Month"] = nc.select_value(template.month_name)

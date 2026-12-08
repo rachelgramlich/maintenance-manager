@@ -180,3 +180,45 @@ def test_todo_quick_add_saves_area_and_optional_contractor(fake_store: FakeTaskS
     new = next(t for t in fake_store.templates if t.name == "Rewire garage")
     assert (new.area, new.contractor_id) == ("Electrical", None)
     assert any("Electrical" in (s.value or "") for s in at.subheader)
+
+
+def test_diy_round_trips_and_clears_when_a_contractor_is_set() -> None:
+    from maintenance_manager.integrations.notion.mappers import page_to_template
+    from maintenance_manager.models import Template
+    from maintenance_manager.store.notion import _task_props
+
+    page = {
+        "id": "t1",
+        "properties": {
+            "Task": {"type": "title", "title": [{"plain_text": "Patch wall"}]},
+            "DIY": {"type": "checkbox", "checkbox": True},
+        },
+    }
+    assert page_to_template(page).diy is True
+    base = Template(task_id="t1", name="Patch wall", due_month=1, area="Other", diy=True)
+    assert _task_props(base)["DIY"] == {"checkbox": True}
+    assert _task_props(replace(base, contractor_id="c1"))["DIY"] == {"checkbox": False}
+
+
+def test_todo_quick_add_diy_shows_as_diy(fake_store: FakeTaskStore) -> None:
+    at = apptest_start_app(timeout=120)
+    next(b for b in at.button if "To-do list" in (b.label or "")).click().run(timeout=120)
+    at.text_input(key="todo_new_name").input("Patch drywall")
+    next(s for s in at.selectbox if s.label == "Contractor").select("DIY")
+    next(b for b in at.button if b.label == "Add to list").click().run(timeout=120)
+    apptest_assert_no_exception(at, context="quick add diy")
+    new = next(t for t in fake_store.templates if t.name == "Patch drywall")
+    assert (new.diy, new.contractor_id) == (True, None)
+    assert any("DIY" in (m.value or "") for m in at.markdown)
+
+
+def test_task_form_can_mark_diy(fake_store: FakeTaskStore) -> None:
+    at = apptest_start_app(timeout=120)
+    next(b for b in at.button if b.label == "Details").click().run(timeout=120)
+    next(t for t in at.toggle if t.label == "Edit mode").set_value(True).run(timeout=120)
+    tid = at.session_state.drawer_task[0]
+    at.selectbox(key=f"task_{tid}_contractor").select("DIY").run(timeout=120)
+    at.button(key=f"task_{tid}_save").click().run(timeout=120)
+    apptest_assert_no_exception(at, context="diy save")
+    t = next(t for t in fake_store.templates if t.task_id == tid)
+    assert (t.diy, t.contractor_id) == (True, None)

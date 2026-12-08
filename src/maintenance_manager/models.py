@@ -37,6 +37,7 @@ class Template:
     season: str = ""
     instructions: str = ""
     contractor_id: str | None = None
+    diy: bool = False  # you do it yourself; no contractor
     stable_key: str = ""
     notion_url: str = ""
 

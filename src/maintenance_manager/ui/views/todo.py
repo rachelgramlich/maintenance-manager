@@ -20,11 +20,12 @@ from maintenance_manager.ui.views.task_form import (
 )
 
 NO_CONTRACTOR_OPTION = "No contractor yet"
+DIY_OPTION = "DIY"
 
 
 def _quick_add(store: TaskStore, on_change: Callable[[], None]) -> None:
     contractors = store.list_contractors()
-    who: list[tuple[str | None, str]] = [(None, NO_CONTRACTOR_OPTION)]
+    who: list[tuple[str | None, str]] = [(None, NO_CONTRACTOR_OPTION), (None, DIY_OPTION)]
     who += [(c.contractor_id, f"{c.name} · {c.area}" if c.area else c.name) for c in contractors]
     who_labels = [label for _c, label in who]
     with st.form("todo_quick_add", clear_on_submit=True, border=True):
@@ -55,6 +56,7 @@ def _quick_add(store: TaskStore, on_change: Callable[[], None]) -> None:
         priority=priority,  # type: ignore[arg-type]
         instructions=notes,
         contractor_id=who[who_labels.index(who_label)][0],
+        diy=who_label == DIY_OPTION,
     )
     try:
         store.create_task(finalize_new_task(draft))
@@ -92,7 +94,7 @@ def _render_item(
 ) -> None:
     t = row.template
     title = html.escape(display_task_name(t.name))
-    who = contractor_names.get(t.contractor_id or "", "No contractor yet")
+    who = contractor_names.get(t.contractor_id or "", "DIY" if t.diy else "No contractor yet")
     meta = html.escape(f"{who} · {t.priority}")
     key = f"todo_{t.task_id}"
     if row.urgency in (Urgency.DONE, Urgency.WONT_DO):

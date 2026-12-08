@@ -16,6 +16,7 @@
 - **Add task:** sidebar page to create a new task template (annual, monthly, or one-time); opens it on the board (or the To-do list) after saving.
 - **To-do list:** sidebar page for one-time jobs (Cadence **One-time**) Quick-add at the top, grouped by **Area** (Other last), each item showing its contractor or “No contractor yet”, In progress / Won't do / Done per item; done items drop off unless **Show done & won't do** is on. One-time tasks never appear on the monthly board. Completions use period `once`.
 - **Manage contractors:** CRUD + “used by N tasks”; link from drawer. Contractors have an **Area** (same field as tasks; an area added later in Notion is kept, not overwritten).
+- **DIY:** pick **DIY** in the Contractor picker (task form and to-do quick-add) to mark a task you do yourself; it shows as DIY instead of “No contractor yet”. Backed by a **DIY** checkbox on [MM] Tasks.
 - **Shared Area:** tasks and contractors use one **Area** select. A task can have an Area with no contractor yet; the task form lists contractors in the task's Area first.
 - **Completion history:** the drawer lists every completion for a task; change status, date or notes, or delete one (moves it to Notion's trash).
 - **Reopen:** with **Show done & won't do** on, closed board cards have **Reopen** (removes that month's completion) and **Details**.
