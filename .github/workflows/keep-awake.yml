@@ -34,4 +34,4 @@ jobs:
         run: uvx --from playwright==1.65.3 playwright install --with-deps chromium
 
       - name: Visit the app
-        run: uv run scripts/keep_awake.py https://maintenance-manager.streamlit.app
+        run: uv run scripts/keep_awake.py https://maintenancemanager.streamlit.app
