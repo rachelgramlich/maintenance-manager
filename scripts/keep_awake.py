@@ -40,6 +40,10 @@ def visit(browser: Browser, url: str) -> str:
     try:
         page.goto(url, wait_until="domcontentloaded", timeout=120_000)
         page.wait_for_timeout(10_000)
+        # A private app sends anonymous visitors to a sign-in page, which doesn't
+        # count as a visit, so fail loudly instead of reporting the app as awake.
+        if "accounts.google.com" in page.url or "/-/auth/" in page.url:
+            raise RuntimeError(f"landed on a sign-in page ({page.url}); is the app private?")
 
         button = find_wake_button(page)
         if button is None:
